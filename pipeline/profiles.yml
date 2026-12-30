@@ -1,0 +1,7 @@
+nyc_mobility:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/processed/nyc_mobility.duckdb
+      threads: 4

@@ -1,0 +1,15 @@
+models:
+  - name: stg_yellow
+    description: "Courses des taxis jaunes, avec les noms communs"
+    columns:
+      - name: depart
+        data_tests: [not_null]
+      - name: zone_dep
+        data_tests: [not_null]
+  - name: stg_hvfhv
+    description: "Courses Uber et Lyft, avec les noms communs"
+    columns:
+      - name: depart
+        data_tests: [not_null]
+      - name: zone_dep
+        data_tests: [not_null]

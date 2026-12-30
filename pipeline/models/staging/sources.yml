@@ -1,0 +1,14 @@
+sources:
+  - name: tlc
+    config:
+      meta:
+        external_location: "read_parquet('../data/raw/{identifier}.parquet', file_row_number=true)"
+    tables:
+      - name: yellow_2024
+        identifier: yellow_tripdata_2024-03
+      - name: yellow_2025
+        identifier: yellow_tripdata_2025-03
+      - name: hvfhv_2024
+        identifier: fhvhv_tripdata_2024-03
+      - name: hvfhv_2025
+        identifier: fhvhv_tripdata_2025-03

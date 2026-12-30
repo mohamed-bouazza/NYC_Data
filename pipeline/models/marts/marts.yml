@@ -1,0 +1,49 @@
+models:
+  - name: dim_zone
+    description: "Une ligne par zone de New York"
+    columns:
+      - name: id_zone
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: "Une ligne par jour"
+    columns:
+      - name: id_date
+        data_tests: [unique, not_null]
+
+  - name: dim_service
+    description: "Une ligne par opérateur : Uber, Lyft, Curb..."
+    columns:
+      - name: id_service
+        data_tests: [unique, not_null]
+
+  - name: fct_courses
+    description: "Une ligne par course réelle"
+    columns:
+      - name: id_course
+        description: "Fichier source et numéro de ligne"
+        data_tests: [unique, not_null]
+      - name: id_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: id_date
+      - name: id_service
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_service')
+                field: id_service
+      - name: zone_dep
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: id_zone
+      - name: zone_arr
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: id_zone
