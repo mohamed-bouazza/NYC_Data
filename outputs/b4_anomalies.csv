@@ -1,0 +1,41 @@
+fichier,regle,nb,pct
+yellow_2024,R01 durée nulle ou négative,1128,0.031
+yellow_2024,R02 durée de plus de 6 h,1927,0.054
+yellow_2024,R03 distance négative,0,0.0
+yellow_2024,R04 distance zéro mais payée,82807,2.311
+yellow_2024,R05 distance de plus de 100 miles,122,0.003
+yellow_2024,R06 vitesse de plus de 80 mph,1241,0.035
+yellow_2024,R07 départ hors du mois,23,0.001
+yellow_2024,R08 prix négatif,58464,1.632
+yellow_2024,R09 prix de plus de 1000 $,0,0.0
+yellow_2024,Au moins une anomalie,144713,4.039
+yellow_2025,R01 durée nulle ou négative,22280,0.537
+yellow_2025,R02 durée de plus de 6 h,1373,0.033
+yellow_2025,R03 distance négative,0,0.0
+yellow_2025,R04 distance zéro mais payée,86204,2.08
+yellow_2025,R05 distance de plus de 100 miles,214,0.005
+yellow_2025,R06 vitesse de plus de 80 mph,1050,0.025
+yellow_2025,R07 départ hors du mois,33,0.001
+yellow_2025,R08 prix négatif,208724,5.035
+yellow_2025,R09 prix de plus de 1000 $,5,0.0
+yellow_2025,Au moins une anomalie,318897,7.693
+hvfhv_2024,R01 durée nulle ou négative,2,0.0
+hvfhv_2024,R02 durée de plus de 6 h,46,0.0
+hvfhv_2024,R03 distance négative,0,0.0
+hvfhv_2024,R04 distance zéro mais payée,2954,0.014
+hvfhv_2024,R05 distance de plus de 100 miles,1404,0.007
+hvfhv_2024,R06 vitesse de plus de 80 mph,22,0.0
+hvfhv_2024,R07 départ hors du mois,0,0.0
+hvfhv_2024,R08 prix négatif,1080,0.005
+hvfhv_2024,R09 prix de plus de 1000 $,7,0.0
+hvfhv_2024,Au moins une anomalie,5490,0.026
+hvfhv_2025,R01 durée nulle ou négative,4,0.0
+hvfhv_2025,R02 durée de plus de 6 h,19,0.0
+hvfhv_2025,R03 distance négative,0,0.0
+hvfhv_2025,R04 distance zéro mais payée,2183,0.011
+hvfhv_2025,R05 distance de plus de 100 miles,1531,0.007
+hvfhv_2025,R06 vitesse de plus de 80 mph,13,0.0
+hvfhv_2025,R07 départ hors du mois,0,0.0
+hvfhv_2025,R08 prix négatif,382,0.002
+hvfhv_2025,R09 prix de plus de 1000 $,16,0.0
+hvfhv_2025,Au moins une anomalie,4121,0.02

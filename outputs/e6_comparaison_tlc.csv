@@ -1,0 +1,5 @@
+annee,service,courses_jour_tlc,recette_jour_tlc,minutes_tlc,courses_jour,recette_jour,minutes,ecart_courses_pct,ecart_recette_pct
+2024,Taxi,114353,2731140.0,15.6,114329.0,2770643.0,16.0,-0.02,1.45
+2025,Taxi,132177,3092309.0,15.3,131766.0,3135338.0,15.6,-0.31,1.39
+2024,Appli,686479,,19.0,686477.0,,19.6,-0.0,
+2025,Appli,662479,,19.0,662480.0,,19.2,0.0,

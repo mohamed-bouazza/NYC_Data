@@ -1,0 +1,9 @@
+service,annee,moment,completude,unicite,validite,coherence_tarifaire,integrite
+Taxi,2024,avant,100.0,97.86,97.47,97.68,100.0
+Taxi,2024,après,96.4,100.0,100.0,98.74,100.0
+Taxi,2025,avant,100.0,97.08,96.92,96.87,100.0
+Taxi,2025,après,95.42,100.0,100.0,98.3,100.0
+Appli,2024,avant,100.0,100.0,99.99,100.0,100.0
+Appli,2024,après,99.98,100.0,100.0,100.0,100.0
+Appli,2025,avant,100.0,100.0,99.99,99.71,100.0
+Appli,2025,après,99.7,100.0,100.0,99.71,100.0

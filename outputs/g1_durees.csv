@@ -1,0 +1,5 @@
+requete,tables_s,vues_s,rapport,meme_resultat
+Volume par service et par année,0.15,7.23,47,True
+Part des taxis par heure,0.15,11.58,76,True
+Prix médian par service,1.18,17.53,15,True
+Dix liaisons les plus fréquentes,0.34,7.62,22,True

@@ -1,0 +1,6 @@
+precision,groupes,moins_de_5,courses_concernees,courses_seules,total,pct_groupes_moins_de_5,pct_courses_concernees,pct_courses_seules
+Zones + minute exacte,45584500,45554322,49279880,42325667,49446642,99.93,99.66,85.6
+Zones + date et heure,15042069,12295090,19929376,7615724,49446642,81.74,40.3,15.4
+Zones + heure de la journée,1027566,451909,899310,199439,49446642,43.98,1.82,0.4
+Zones + tranche horaire + année,504379,165997,347803,66172,49446642,32.91,0.7,0.13
+Zones + année,120404,18956,41616,6883,49446642,15.74,0.08,0.01
