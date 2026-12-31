@@ -1,70 +1,131 @@
-# Intégration des taxis jaunes et des VTC de New York
+# Intégration des courses Yellow Taxi et HVFHV de New York
 
-Ce projet réunit les courses Yellow Taxi et HVFHV (Uber, Lyft) de mars 2024
-et mars 2025 dans un modèle en étoile : 49,5 millions de courses.
+Ce projet réunit les courses des taxis jaunes et celles d'Uber et Lyft (HVFHV), pour mars 2024 et mars 2025, dans un modèle en étoile. Il traite **49 545 552 courses** publiées par la NYC Taxi and Limousine Commission (TLC).
+
+![Architecture du pipeline](docs/schemas/architecture.png)
+
+**Rapport complet :** [docs/rapport.pdf](docs/rapport.pdf)
+
+## Résultats principaux
+
+| Question | Réponse |
+|---|---|
+| Effet du péage de Manhattan | Uber recule de 13,8 % dans la zone du péage, contre 4,5 % ailleurs |
+| Présence des taxis | Environ 32 % des départs à Manhattan, moins de 3 % dans les autres arrondissements, hors aéroports |
+| Prix non versé au chauffeur | Uber passe de 24,1 % à 28,1 %. Lyft reste stable |
+| Temps d'attente chez Uber | 7,80 min pour un véhicule accessible, contre 3,95 min |
+| Écart de prix à trajet comparable | L'application coûte 10,15 $ de plus que le taxi en 2025 |
+| Contrôle avec la TLC | Écart de 0,31 % au maximum sur le nombre de courses par jour |
 
 ## Prérequis
 
-- [uv](https://docs.astral.sh/uv/) installé
-- 12 Go d'espace disque libre, 8 Go de mémoire conseillés
+- [uv](https://docs.astral.sh/uv/) (il installe Python 3.11 et les versions exactes des bibliothèques)
+- 15 Go d'espace disque libre et 8 Go de mémoire
+- Une connexion Internet pour télécharger les données (1,14 Go) et le modèle d'IA (91 Mo)
 
-## Exécution
+## Exécution, étape par étape
 
-Depuis la racine du projet :
+Toutes les commandes partent de la racine du projet.
+
+**1. Installer l'environnement**
 
 ```
+git clone https://github.com/mohamed-bouazza/NYC_Data.git
+cd NYC_Data
 uv sync
+```
+
+**2. Télécharger les données**
+
+```
 uv run python scripts/extraire.py
+```
+
+Le script vérifie le format et l'empreinte SHA-256 de chaque fichier. Il s'arrête avec un message `STOP` si une adresse, un format ou un contenu a changé.
+
+**3. Construire et tester les tables**
+
+```
 cd pipeline
 uv run dbt build
+cd ..
 ```
 
-- `extraire.py` télécharge les données de la TLC (1,14 Go) et vérifie leur empreinte.
-- `dbt build` nettoie les données, construit les tables et lance les tests.
+**4. Répondre aux questions**
 
-Ouvrir ensuite `notebooks/03_reponses.ipynb` et lancer toutes les cellules : il répond aux
-six questions et enregistre les résultats dans `outputs/`.
+Ouvrir les notebooks dans l'ordre et lancer toutes les cellules, ou les exécuter en ligne de commande :
 
-Pour la partie IA, depuis la racine :
+```
+uv run jupyter nbconvert --to notebook --execute --inplace notebooks/03_reponses.ipynb
+```
+
+| Notebook | Contenu |
+|---|---|
+| `01_exploration.ipynb` | Première lecture des fichiers bruts |
+| `02_qualite.ipynb` | Mesures de qualité (partie B) |
+| `03_reponses.ipynb` | Réponses aux six questions (partie E) |
+| `04_controle_et_vie_privee.ipynb` | Qualité avant et après, comparaison avec la TLC, risque de ré-identification (E4, E6, G2, G3) |
+
+**5. Lancer la partie IA**
 
 ```
 uv run python ia/aligner.py
 uv run python ia/evaluer.py
 ```
 
-Fermer les notebooks avant de lancer `dbt build` : DuckDB n'accepte qu'un seul
-programme en écriture.
+**6. Facultatif : comparer tables et vues (G1)**
+
+```
+uv run python scripts/comparer_virtuel.py
+```
+
+Fermer les notebooks avant de relancer `dbt build` : DuckDB n'accepte qu'un seul programme en écriture.
 
 ## Résultat attendu
 
-- `PASS=32 ERROR=0`
-- `fct_courses` : 49 446 642 courses
-- `quarantaine` : 98 910 lignes
+| Contrôle | Valeur |
+|---|---|
+| Fin de `dbt build` | `PASS=32 ERROR=0` |
+| Lignes de `fct_courses` | 49 446 642 |
+| Lignes de `quarantaine` | 98 910 |
+| Signature de `fct_courses` | `9849841022150015511` |
 
-## Vérifier que deux exécutions sont identiques
-
-Après chaque `dbt build`, depuis `pipeline` :
+La signature est calculée sur toutes les valeurs de la table. Elle est la même à chaque exécution, sous Windows et sous Linux. Pour la vérifier, depuis `pipeline` :
 
 ```
 uv run dbt show --inline "select count(*) as lignes, bit_xor(hash(f)) as signature from {{ ref('fct_courses') }} f"
 ```
 
-La signature est calculée sur toutes les valeurs de la table. Elle doit être la
-même après chaque exécution.
+## Sources
+
+| Fichier | Version en ligne | Téléchargé le |
+|---|---|---|
+| `yellow_tripdata_2024-03.parquet` | 22/05/2024 | 28/12/2026 |
+| `yellow_tripdata_2025-03.parquet` | 21/05/2025 | 28/12/2026 |
+| `fhvhv_tripdata_2024-03.parquet` | 22/05/2024 | 28/12/2026 |
+| `fhvhv_tripdata_2025-03.parquet` | 21/05/2025 | 28/12/2026 |
+| `taxi_zone_lookup.csv` | 22/02/2024 | 28/12/2026 |
+
+Les adresses, tailles et empreintes sont dans [`outputs/manifeste_sources.csv`](outputs/manifeste_sources.csv). Données : [TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). Les fichiers bruts ne sont pas republiés ici.
+
+## Reproductibilité
+
+- **Environnement figé :** versions exactes dans `pyproject.toml` et `uv.lock`.
+- **Déterminisme :** toutes les courses sont traitées, sans échantillon ni tirage au hasard. Le modèle d'IA est fixé à une version précise et n'est pas entraîné.
+- **Contrôles :** 23 tests dbt, empreintes des sources, signature de la table finale.
 
 ## Organisation
 
 | Dossier | Contenu |
 |---|---|
-| `scripts/` | Téléchargement des données |
-| `pipeline/models/` | Transformations SQL : staging, intermediate, marts |
+| `scripts/` | Téléchargement des données, comparaison tables et vues |
+| `pipeline/models/` | Transformations SQL : `staging`, `intermediate`, `marts` |
 | `pipeline/tests/` | Tests des règles métier |
-| `notebooks/` | Exploration et réponses aux questions |
+| `notebooks/` | Exploration, qualité, réponses et contrôles |
+| `ia/` | Alignement des colonnes par IA, annotations et évaluation |
 | `outputs/` | Résultats et manifeste des sources |
-| `ia/` | Alignement des colonnes par IA et évaluation |
-| `docs/` | Rapport |
+| `docs/` | Rapport, schémas et version détaillée de chaque partie |
 
-## Source
+## Auteur
 
-Données : NYC Taxi and Limousine Commission (TLC).
-Les fichiers bruts ne sont pas republiés dans ce dépôt.
+Mohamed Bouazza, Master Intelligence Artificielle et Sciences des Données, FST Tanger, Université Abdelmalek Essaadi.

@@ -8,12 +8,12 @@ Nous comparons notre table matérialisée à l'alternative écartée en D1, la v
 
 | Requête | Matérialisée | Virtuelle | Rapport |
 |---|---:|---:|---:|
-| Volume par service et par année | 0,15 s | 5,08 s | 34 fois |
-| Part des taxis par heure | 0,15 s | 9,24 s | 62 fois |
-| Prix médian par service | 0,93 s | 15,67 s | 17 fois |
-| Dix liaisons les plus fréquentes | 0,30 s | 6,52 s | 22 fois |
+| Volume par service et par année | 0,15 s | 7,23 s | 47 fois |
+| Part des taxis par heure | 0,15 s | 11,58 s | 76 fois |
+| Prix médian par service | 1,18 s | 17,53 s | 15 fois |
+| Dix liaisons les plus fréquentes | 0,34 s | 7,62 s | 22 fois |
 
-Durées médianes, après une première lecture, sur une machine de 2 cœurs et 7 Go de mémoire.
+Durées médianes, après une première lecture, sur une machine Linux de 2 cœurs et 7 Go de mémoire. Script : `scripts/comparer_virtuel.py`.
 
 | Critère | Matérialisée | Virtuelle |
 |---|---|---|
@@ -22,7 +22,7 @@ Durées médianes, après une première lecture, sur une machine de 2 cœurs et 
 | **Espace disque** | 6,7 Go, en plus de 1,1 Go de fichiers bruts | Presque rien |
 | **Complexité** | Relancer `dbt build` après un changement | Toujours à jour |
 
-**Conclusion.** La qualité est la même. Nous échangeons de l'espace disque contre des réponses 17 à 62 fois plus rapides. La virtualisation resterait intéressante pour quelques requêtes isolées.
+**Conclusion.** La qualité est la même. Nous échangeons de l'espace disque contre des réponses 15 à 76 fois plus rapides. La virtualisation resterait intéressante pour quelques requêtes isolées.
 
 **Limite.** La toute première lecture après l'ouverture de la base est plus lente dans les deux cas, jusqu'à 18 s pour la version matérialisée.
 
@@ -56,7 +56,7 @@ La version avec la date mesure le vrai risque, car un proche connaît souvent le
 
 | Mesure | Justification |
 |---|---|
-| **Publier seulement des résultats agrégés** | La table détaillée reste sur notre ordinateur |
+| **Publier des résultats agrégés**, sauf quelques exemples déjà publics | La table détaillée reste sur notre ordinateur |
 | **Remplacer l'heure exacte par une tranche horaire** | Réduit les courses seules de 85,6 % à 0,13 % |
 | **Masquer les groupes de moins de 5 courses** | Un petit groupe peut révéler un trajet |
 | **Supprimer `id_course`** | Il permet de revenir à la ligne d'origine |
@@ -107,4 +107,4 @@ FROM groupes
 
 **G3.** Même requête, avec un autre regroupement : `date_trunc('minute', depart)`, puis `tranche_horaire, year(depart)`, puis `year(depart)`.
 
-**G1.** La version virtuelle est une copie du projet où `+materialized: table` devient `+materialized: view` dans `dbt_project.yml`. Chaque requête est lancée au moins trois fois et nous gardons la médiane des lancements après le premier.
+**G1.** La version virtuelle est une copie du projet où `+materialized: table` devient `+materialized: view` dans `dbt_project.yml`. Chaque requête est lancée quatre fois et nous gardons la médiane des trois derniers lancements. Script : `scripts/comparer_virtuel.py`.

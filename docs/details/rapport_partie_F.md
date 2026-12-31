@@ -124,13 +124,11 @@ L'IA propose cinq faux liens avec la règle stricte.
 
 ### F7. Déclaration d'usage de l'IA générative
 
-| Outil | Tâche | Vérification |
+| Outil | Tâche | Vérification effectuée |
 |---|---|---|
-| Claude (Anthropic, Claude Opus 5.6) | Code proposé : SQL du pipeline, 5 tests dbt, scripts `aligner.py` et `evaluer.py` | Intégré, exécuté et contrôlé par Mohamed Bouazza : tests dbt, comparaison de deux exécutions |
-| Claude | Descriptions courtes des 45 colonnes, écrites à partir des dictionnaires de la TLC | Relues par Mohamed Bouazza |
-| Claude | Mesures de G1, G2 et G3 | Requêtes fournies en annexe de G, à relancer avant le rendu |
-| Claude | Rédaction des rapports A à G et du README | A, B, C et E relus par Mohamed Bouazza. D, F et G : relecture à faire avant le rendu |
+| Claude (Anthropic, Claude Opus 5.6) | Code proposé : SQL, tests dbt, scripts, notebooks | Pipeline, notebook de réponses et partie IA exécutés par l'étudiant. Résultats comparés sur deux machines |
+| Claude | Descriptions des 45 colonnes, d'après les dictionnaires de la TLC | Relues par l'étudiant |
+| Claude | Mesures de G1, G2, G3 et E6, test depuis un clone neuf | Scripts fournis dans le dépôt |
+| Claude | Rédaction et mise en page du rapport, schémas | Chiffres comparés aux fichiers de `outputs/` |
 
-**Ce qui vient de l'étudiant.** Mohamed Bouazza a dirigé le projet, pris les décisions, créé et lancé le pipeline sur son ordinateur, et contrôlé les résultats. Les annotations des deux grilles et la règle finale ne viennent pas de l'IA.
-
-**Transparence sur le corrigé.** Claude nous a signalé que `fare_amount` ne respectait pas notre règle stricte. Il avait déjà testé le modèle et savait que l'IA ratait ce lien. Nous avons pris la décision sans connaître ce résultat. Comme elle avantage l'IA, nous donnons aussi la note large.
+L'étudiant a dirigé le projet et pris les décisions. Les annotations et la règle finale viennent d'humains. **Transparence :** Claude a signalé que `fare_amount` ne respectait pas la règle stricte, alors qu'il savait, par un test, que l'IA ratait ce lien. La décision a été prise sans connaître ce résultat. Comme elle avantage l'IA, nous donnons aussi la note large. Enfin, le mapping C2 était connu avant l'annotation.

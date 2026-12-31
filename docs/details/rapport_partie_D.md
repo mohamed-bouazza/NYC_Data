@@ -62,7 +62,7 @@ L'IA n'est pas dans ce flux automatique. Elle propose des correspondances entre 
 |---|---|---|
 | **Coût** | Outils gratuits, un seul ordinateur | Fort |
 | **Complexité** | SQL et une commande principale, `dbt build` | Fort |
-| **Performance** | 0,15 à 0,93 s par requête testée (G1) | Fort |
+| **Performance** | 0,15 à 1,18 s par requête testée (G1) | Fort |
 | **Évolutivité** | Limitée à la mémoire et au disque d'un poste | Limite |
 | **Fraîcheur** | Mensuelle, comme la source | Suffisante |
 | **Maintenabilité** | Règles séparées par étape, 23 tests, code dans Git | Fort |

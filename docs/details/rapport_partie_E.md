@@ -170,3 +170,26 @@ L'attente médiane va de 3,77 minutes à Manhattan à 5,08 à Staten Island. Par
 - Deux mois ne prouvent pas une cause. Le prix d'Uber a aussi augmenté, et mars 2024 compte un vendredi de plus et un lundi de moins que mars 2025.
 - La part non versée n'est pas le bénéfice d'Uber : elle peut aussi couvrir d'autres coûts, absents des données.
 - Les demandes sans course n'apparaissent pas. L'attente réelle des clients qui ont annulé est donc inconnue.
+
+### E6. Comparaison avec le rapport officiel de la TLC
+
+Nous comparons la table finale au rapport mensuel de la TLC ([source](https://www.nyc.gov/assets/tlc/downloads/csv/data_reports_monthly.csv)), avec ses définitions ([dictionnaire](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_monthly_indicators.pdf)).
+
+| Indicateur | Année | TLC | Notre résultat | Écart |
+|---|---|---:|---:|---:|
+| Courses par jour, Yellow | 2024 | 114 353 | 114 329 | −0,02 % |
+| | 2025 | 132 177 | 131 766 | −0,31 % |
+| Courses par jour, HVFHV | 2024 | 686 479 | 686 477 | 0,00 % |
+| | 2025 | 662 479 | 662 480 | 0,00 % |
+| Recette par jour, Yellow | 2024 | 2 731 140 $ | 2 770 643 $ | +1,45 % |
+| | 2025 | 3 092 309 $ | 3 135 338 $ | +1,39 % |
+| Durée moyenne, Yellow | 2024 | 15,6 min | 16,0 min | +0,4 min |
+| | 2025 | 15,3 min | 15,6 min | +0,3 min |
+| Paiement par carte et Flex Fare, Yellow, fichiers bruts | 2024 | 84 % | 84,4 % | +0,4 pt |
+| | 2025 | 87 % | 87,3 % | +0,3 pt |
+
+**Le nettoyage rapproche nos chiffres de ceux de la TLC.** Avec les fichiers bruts, Yellow dépasse le chiffre officiel de 1,06 % en 2024 et de 1,17 % en 2025. Écarter les lignes négatives des annulations ramène l'écart à 0,02 % et 0,31 %. C'est une confirmation indépendante de notre règle.
+
+**Ce que l'on apprend sur le paiement.** La TLC divise les courses payées par carte par toutes les courses. Avec la carte seule, nous trouvons 72,5 % et 65,2 %, loin de 84 % et 87 %. En ajoutant les Flex Fare, nous retrouvons ses chiffres. Elle semble donc les compter comme payées par carte.
+
+**Explication des écarts.** La TLC définit la recette comme la somme des tarifs, suppléments, taxes et péages, sans les pourboires par carte, comme notre prix hors pourboire. Son dictionnaire ne décrit aucun filtre. L'écart restant peut venir de courses qu'elle exclut, ou de fichiers corrigés après le rapport.

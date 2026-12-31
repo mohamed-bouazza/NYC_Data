@@ -478,5 +478,5 @@ def mesurer(exclusion="false"):
 tout = " OR ".join(f"({c})" for c in problemes.values())
 b8 = pd.DataFrame([mesurer()] + [mesurer(c) for c in problemes.values()] + [mesurer(tout)],
                   index=["Brut", *problemes, "Tout exclu"], columns=list(mesures))
-b8.to_csv("../outputs/b8_impact.csv")
+b8.round(4).to_csv("../outputs/b8_impact.csv")
 ```
