@@ -704,9 +704,11 @@ def choix_mutuel(scores):
     return resultat
 ```
 
-# Annexe 3. Requêtes des six questions
+# Annexe 3. Requêtes et résultats des six questions
 
-**Q1. Effet du péage de Manhattan**, résultat dans `outputs/reponse_q1_peage.csv`
+Les requêtes sont lancées dans `notebooks/03_reponses.ipynb`, sur les tables nettoyées.
+
+**Q1. Effet du péage de Manhattan**
 
 ```sql
 WITH courses AS (
@@ -746,7 +748,18 @@ WHERE z.touche_zone
 ORDER BY z.service = 'Total', z.service
 ```
 
-**Q2. Part des taxis selon le secteur et le moment**, résultat dans `outputs/reponse_q2_part_taxi.csv`
+Résultat :
+
+| Service | Zone, 2024 | Zone, 2025 | Évolution zone (%) | Évolution ailleurs (%) | Différence (points) |
+|---|---:|---:|---:|---:|---:|
+| Lyft | 1 880 815 | 1 976 186 | 5,1 | 6,9 | −1,8 |
+| Taxi Flex Fare | 332 268 | 605 605 | 82,3 | 234,1 | −151,9 |
+| Taxi hors Flex Fare | 2 277 185 | 2 327 098 | 2,2 | 0,9 | 1,3 |
+| Uber | 5 155 630 | 4 444 600 | −13,8 | −4,5 | −9,2 |
+| Total | 9 645 898 | 9 353 489 | −3,0 | 0,2 | −3,2 |
+
+
+**Q2. Part des taxis selon le secteur et le moment**
 
 ```sql
 WITH courses AS (
@@ -778,7 +791,20 @@ GROUP BY secteur
 ORDER BY part_taxi_pct DESC
 ```
 
-**Q3. Part du prix de base non versée au chauffeur**, résultat dans `outputs/reponse_q3_part_plateforme.csv`
+Résultat :
+
+| Secteur | Courses | Part taxi (%) | Nuit | Pointe matin | Journée | Pointe soir | Soirée |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Reste de Manhattan | 3 665 368 | 31,7 | 13,5 | 27,9 | 36,3 | 36,1 | 29,6 |
+| Zone du péage | 7 495 719 | 31,6 | 27,1 | 25,4 | 32,2 | 34,9 | 33,2 |
+| JFK et LaGuardia | 1 029 009 | 25,2 | 20,6 | 24,5 | 26,1 | 27,5 | 23,7 |
+| Queens | 3 699 393 | 2,9 | 3,7 | 2,5 | 2,4 | 3,0 | 3,6 |
+| Brooklyn | 5 645 514 | 2,5 | 3,4 | 2,7 | 1,9 | 2,4 | 2,7 |
+| Bronx | 2 755 972 | 1,2 | 1,4 | 1,6 | 1,0 | 1,0 | 1,2 |
+| Staten Island | 320 452 | 0,1 | 0,2 | 0,2 | 0,1 | 0,1 | 0,1 |
+
+
+**Q3. Part du prix de base non versée au chauffeur**
 
 ```sql
 SELECT
@@ -795,7 +821,17 @@ GROUP BY ALL
 ORDER BY operateur, annee
 ```
 
-**Q4. Temps d'attente**, résultat dans `outputs/reponse_q4_attente_fauteuil.csv`
+Résultat :
+
+| Opérateur | Année | Courses | Prix de base ($) | Paie ($) | Part non versée (%) |
+|---|---|---:|---:|---:|---:|
+| Lyft | 2024 | 5 658 673 | 24,86 | 19,50 | 21,6 |
+| Lyft | 2025 | 5 926 944 | 25,16 | 19,70 | 21,7 |
+| Uber | 2024 | 15 616 336 | 25,80 | 19,58 | 24,1 |
+| Uber | 2025 | 14 541 366 | 28,74 | 20,66 | 28,1 |
+
+
+**Q4. Temps d'attente selon le véhicule demandé**
 
 ```sql
 SELECT
@@ -811,7 +847,17 @@ GROUP BY ALL
 ORDER BY operateur, demande DESC
 ```
 
-**Q4. Temps d'attente**, résultat dans `outputs/reponse_q4_attente_quartiers.csv`
+Résultat :
+
+| Opérateur | Demande | Courses | Attente médiane (min) | 9 sur 10 attendent moins de (min) |
+|---|---|---:|---:|---:|
+| Lyft | Véhicule ordinaire | 5 882 702 | 4,30 | 8,42 |
+| Lyft | Véhicule accessible | 10 720 | 5,80 | 11,38 |
+| Uber | Véhicule ordinaire | 14 383 045 | 3,95 | 8,55 |
+| Uber | Véhicule accessible | 39 125 | 7,80 | 14,17 |
+
+
+**Q4. Temps d'attente par quartier**
 
 ```sql
 SELECT
@@ -827,7 +873,23 @@ HAVING count(f.attente_min) >= 5000
 ORDER BY attente_mediane DESC, zone
 ```
 
-**Q4. Temps d'attente**, résultat dans `outputs/reponse_q4_attente_arrondissements.csv`
+Résultat, 10 premières lignes sur 241 :
+
+| Arrondissement | Quartier | Courses | Attente médiane (min) |
+|---|---|---:|---:|
+| Manhattan | Randalls Island | 5 646 | 7,57 |
+| Queens | Hammels/Arverne | 35 130 | 6,55 |
+| Queens | Far Rockaway | 49 556 | 6,30 |
+| Queens | Rockaway Park | 12 443 | 6,22 |
+| Staten Island | Charleston/Tottenville | 8 766 | 6,17 |
+| Queens | JFK Airport | 366 532 | 6,07 |
+| Staten Island | Eltingville/Annadale/Prince's Bay | 9 741 | 5,67 |
+| Staten Island | Great Kills | 13 951 | 5,62 |
+| Staten Island | Arden Heights | 5 674 | 5,60 |
+| Staten Island | Oakwood | 7 122 | 5,48 |
+
+
+**Q4. Temps d'attente par arrondissement**
 
 ```sql
 SELECT z.arrondissement, count(f.attente_min) AS courses, round(median(f.attente_min), 2) AS attente_mediane
@@ -839,7 +901,18 @@ GROUP BY ALL
 ORDER BY attente_mediane
 ```
 
-**Q5. Écart de prix à trajet comparable**, résultat dans `outputs/reponse_q5_prix.csv`
+Résultat :
+
+| Arrondissement | Courses | Attente médiane (min) |
+|---|---:|---:|
+| Manhattan | 7 536 789 | 3,77 |
+| Brooklyn | 5 446 579 | 4,15 |
+| Queens | 4 322 562 | 4,20 |
+| Bronx | 2 694 369 | 4,33 |
+| Staten Island | 314 510 | 5,08 |
+
+
+**Q5. Écart de prix à trajet comparable**
 
 ```sql
 WITH groupes AS (
@@ -868,7 +941,15 @@ GROUP BY annee
 ORDER BY annee
 ```
 
-**Q6. Distance moyenne par arrondissement et par service**, résultat dans `outputs/reponse_q6_distance.csv`
+Résultat :
+
+| Année | Groupes | Prix taxi ($) | Prix application ($) | Écart ($) | Application plus chère (%) |
+|---|---:|---:|---:|---:|---:|
+| 2024 | 19 575 | 22,16 | 28,62 | 6,46 | 99,2 |
+| 2025 | 18 962 | 22,44 | 32,59 | 10,15 | 99,7 |
+
+
+**Q6. Distance moyenne par arrondissement et par service**
 
 ```sql
 SELECT
@@ -882,3 +963,14 @@ WHERE year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
 GROUP BY ALL
 ORDER BY km_appli DESC
 ```
+
+Résultat :
+
+| Arrondissement | Taxi (km) | Application (km) |
+|---|---:|---:|
+| Queens | 18,12 | 10,29 |
+| Staten Island | 14,97 | 8,32 |
+| Manhattan | 3,90 | 8,31 |
+| Bronx | 10,21 | 6,91 |
+| Brooklyn | 8,11 | 6,62 |
+
