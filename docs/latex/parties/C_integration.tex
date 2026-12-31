@@ -1,0 +1,126 @@
+\section{Concevoir la stratégie d'intégration}
+
+\textbf{Principe.} Nous gardons la course et nous effaçons seulement la valeur fausse. Une course avec une durée impossible compte dans le volume, mais pas dans la moyenne des durées.
+
+\subsection{Modèle cible}\label{C1}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{modele_etoile}
+\caption{Modèle en étoile. Une ligne de la table de faits est une course réelle.}
+\label{fig:modele_etoile}
+\end{figure}
+
+\begin{tableau}{L{0.228}L{0.751}}
+\toprule
+\textbf{Modèle étudié} & \textbf{Décision} \\
+\midrule
+\textbf{Étoile} & \textbf{Retenue.} Chaque nom de zone est écrit une seule fois, et le comptage par date, zone et service est direct \\ \filet
+Table unique & Écartée : les mêmes noms seraient répétés sur 49 millions de lignes \\ \filet
+Une table par service & Écartée : elle ne permet pas de comparer directement les services \\
+\bottomrule
+\end{tableau}
+
+\textbf{Grain.} La course est le niveau le plus fin des sources. On peut toujours regrouper des courses, mais on ne peut pas retrouver une course à partir d'un total. L'identifiant est le nom du fichier suivi du numéro de ligne, par exemple \code{yellow\_2025-1204}.
+
+\Needspace{8\baselineskip}
+\subsection{Table de mapping}\label{C2}
+
+\begin{tableaulong}{L{0.207}L{0.308}L{0.442}}
+\toprule
+\textbf{Champ cible} & \textbf{Yellow} & \textbf{HVFHV} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{id\_service} & \og Taxi\fg{} + \code{VendorID} & \og Appli\fg{} + \code{hvfhs\_license\_num} \\ \filet
+\code{depart}, \code{arrivee} & \code{tpep\_pickup\_datetime}, \code{tpep\_dropoff\_datetime} & \code{pickup\_datetime}, \code{dropoff\_datetime} \\ \filet
+\code{zone\_dep}, \code{zone\_arr} & \code{PULocationID}, \code{DOLocationID} & \code{PULocationID}, \code{DOLocationID} \\ \filet
+\code{duree\_min} & arrivée − départ & \code{trip\_time} / 60 \\ \filet
+\code{distance\_km} & \code{trip\_distance}~× 1,609 & \code{trip\_miles}~× 1,609 \\ \filet
+\code{prix\_hors\_pourboire}, 2024 & \code{total\_amount} − \code{tip\_amount} & \code{base\_passenger\_fare} + \code{tolls} + \code{bcf} + \code{sales\_tax} + \code{congestion\_surcharge} + \code{airport\_fee} \\ \filet
+\code{prix\_hors\_pourboire}, 2025 & Formule inchangée & Même somme + \code{cbd\_congestion\_fee} \\ \filet
+\code{mode\_paiement} & \code{payment\_type} & Vide, la colonne n'existe pas \\ \filet
+\code{prix\_base}, \code{paie\_chauffeur} & Vides & \code{base\_passenger\_fare}, \code{driver\_pay} \\ \filet
+\code{attente\_min} & Vide & \code{pickup\_datetime} − \code{request\_datetime} \\
+\end{tableaulong}
+
+Le prix de HVFHV est le seul champ dont la formule change entre les deux années.
+
+\subsection{Harmonisation du sens}\label{C3}
+
+Le \og montant facturé\fg{} n'a pas la même définition : Yellow donne un total, HVFHV un prix avant péages, taxes et frais.
+
+\Needspace{11\baselineskip}
+\textbf{Glossaire.} \emph{Prix de base} : le trajet seul, avant péages, taxes et frais. \emph{Prix hors pourboire} : tout ce que le client paie, sauf le pourboire. \emph{Flex Fare} : course en taxi dont le prix est fixé d'avance par une application, sans compteur~\cite{flex-fare}.
+
+\begin{tableau}{L{0.322}L{0.192}L{0.219}L{0.203}}
+\toprule
+\textbf{Composante} & \textbf{Yellow} & \textbf{HVFHV} & \textbf{Comparable ?} \\
+\midrule
+Prix de base & Calculé par le compteur & Fixé par la plateforme & En partie \\ \filet
+Péages, taxe de congestion, péage de Manhattan & Oui & Oui & Oui \\ \filet
+Autres taxes et frais & \code{mta\_tax}, \code{extra}\dots{} & \code{sales\_tax}, \code{bcf} & Seulement en somme \\ \filet
+Frais d'aéroport & Départs seulement & Départs et arrivées & Non, règles différentes \\ \filet
+Pourboire & Par carte seulement & Pourboires de l'application & \textbf{Non, exclu} \\
+\bottomrule
+\end{tableau}
+
+\textbf{Règle d'harmonisation.} Nous comparons le \textbf{prix hors pourboire}. Les taxes ne se comparent pas une par une, mais leur somme répond à la même question : combien paie le client ? Pour Yellow, nous partons du total, car chez un fournisseur (\code{VendorID} 1), \code{extra} contient déjà les taxes de congestion. Additionner les colonnes les compterait deux fois.
+
+\Needspace{9\baselineskip}
+\subsection{Règles de traitement}\label{C4}
+
+Quand il y a deux nombres, le premier correspond à 2024 et le second à 2025.
+
+\begin{tableaulong}{L{0.157}L{0.240}L{0.206}L{0.156}L{0.156}}
+\toprule
+\textbf{Problème} & \textbf{Règle} & \textbf{Justification} & \textbf{Effet} & \textbf{Contrôle} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Annulations & Écarter la ligne négative, même si la zone d'arrivée change. Garder la positive, sans son prix si le montant est opposé & Le trajet est compté une fois & 44\,311 et 68\,686~lignes & 0 ligne négative, 2 tests sur des cas réels \\ \filet
+Départ hors de mars & Écarter & Hors période & 23 et 33~lignes & 100~\% en mars \\ \filet
+Durée ≤ 0 ou > 6~h & Durée vide & Seule la durée est fausse & Yellow 3\,042 et 23\,643 & Entre 0 et 360~min \\ \filet
+Heure d'été & Yellow : retirer 60~min & L'horloge a sauté & 1\,084 et 1\,375 courses & Durée positive \\ \filet
+Distance ≤ 0 ou vitesse > 80~mph & Distance vide & Une longue distance peut être vraie & Yellow 84\,581 et 99\,795 & Vitesse ≤ 129~km/h \\ \filet
+Prix ≤ 0, > 1\,000~\$ ou annulé & Prix non valide & Aucun prix n'est inventé & Yellow 44\,158 et 68\,504, HVFHV 1\,028 et 59\,791 & Entre 0 et 1\,000~\$ \\ \filet
+Attente ≤ 0 ou > 1~h & Attente vide & Départ avant la demande, ou réservation à l'avance & 181\,837 et 221\,287 & Entre 0 et 60~min \\ \filet
+Prix de base ou paie ≤ 0 & Exclure de Q3 & Le rapport n'a pas de sens & 5\,779 et 68\,569 & > 0 dans Q3 \\ \filet
+Flex Fare & Garder et marquer, exclure de Q5 & Prix fixé hors compteur & 426\,183 et 916\,649 & 0 dans Q5 \\ \filet
+Champs vides & Laisser vides & Une moyenne serait fausse & 0 valeur inventée & Taux inchangé \\
+\end{tableaulong}
+
+\Needspace{11\baselineskip}
+\subsection{Variables dérivées}\label{C5}
+
+\begin{tableau}{L{0.190}L{0.788}}
+\toprule
+\textbf{Variable} & \textbf{Formule} \\
+\midrule
+\code{vitesse\_kmh} & \code{distance\_km} / (\code{duree\_min} / 60). Exemple : 5~km en 15~min = 20~km/h \\ \filet
+\code{tranche\_horaire} & Nuit 0-5~h, pointe du matin 6-9~h, journée 10-15~h, pointe du soir 16-19~h, soirée 20-23~h \\ \filet
+\code{est\_weekend} & Samedi ou dimanche \\ \filet
+Arrondissement & Jointure de la zone avec \code{dim\_zone} \\ \filet
+\code{attente\_min} & (départ − demande) en minutes \\ \filet
+\code{zone\_peage} & Vrai si plus de la moitié des courses faites entièrement dans la zone ont payé le péage en 2025 \\
+\bottomrule
+\end{tableau}
+
+\textbf{Zone du péage.} Les fichiers ne donnent pas la liste des zones concernées. Nous la déduisons des données : 37 zones de Manhattan. La séparation est nette. La zone retenue la plus basse est à 94,9~\% de courses payantes, et la zone écartée la plus haute à 49,0~\%.
+
+\Needspace{8\baselineskip}
+\subsection{Confiance géographique}\label{C6}
+
+\begin{tableau}{L{0.072}L{0.278}R{0.131}R{0.151}L{0.282}}
+\toprule
+\textbf{Niveau} & \textbf{Condition} & \textbf{Yellow 2025} & \textbf{HVFHV 2025} & \textbf{Usage} \\
+\midrule
+\textbf{Élevé} & Départ et arrivée entre 1 et 263 & 99,32~\% & 95,58~\% & Toutes les questions \\ \filet
+\textbf{Moyen} & Un seul côté en 265 & 0,31~\% & 4,42~\% & Questions sur le départ seulement \\ \filet
+\textbf{Faible} & Un 264, ou deux 265 & 0,37~\% & 0,00~\% & Volume total seulement \\
+\bottomrule
+\end{tableau}
+
+\og Élevé\fg{} veut dire que le quartier est connu, pas l'adresse. Q1 et Q5 utilisent le niveau élevé. Q2 et Q6 utilisent les départs connus.

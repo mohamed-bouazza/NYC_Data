@@ -1,0 +1,102 @@
+% Rapport du mini-projet : intégration des courses Yellow Taxi et HVFHV
+% Compilation : XeLaTeX (latexmk -xelatex rapport.tex, ou Overleaf avec le compilateur XeLaTeX)
+\documentclass[11pt,a4paper]{article}
+
+% --- Langue et polices (TeX Gyre Termes est l'équivalent libre de Times) ---
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.9, BoldFont=lmmonolt10-bold.otf]
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true}
+\usepackage{microtype}
+
+% --- Mise en page ---
+\usepackage[top=22mm, bottom=22mm, left=22mm, right=22mm, footskip=10mm]{geometry}
+\usepackage{parskip}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\linespread{1.06}
+\widowpenalty=10000 \clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+% --- Couleurs : texte noir, grands titres bleu foncé ---
+\usepackage{xcolor}
+\definecolor{bleufonce}{HTML}{1F3864}
+\definecolor{gris}{HTML}{BBBBBB}
+
+% --- Titres : A, A1, puis Annexe 1 ---
+\usepackage{titlesec,titletoc}
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thesubsection}{\thesection\arabic{subsection}}
+\titleformat{\section}{\Large\bfseries\color{bleufonce}}{\thesection.}{0.4em}{}
+\titleformat{name=\section,numberless}{\Large\bfseries\color{bleufonce}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 2pt}{3pt}
+\titlecontents{section}[0pt]{\addvspace{2pt}\bfseries}{\thecontentslabel.\ }{}{\ \titlerule*[0.6em]{.}\contentspage}
+\titlecontents{subsection}[1.4em]{\footnotesize}{\thecontentslabel.\ }{}{\ \titlerule*[0.6em]{.}\contentspage}
+\newcommand{\partie}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}   % Introduction, Conclusion
+\newcommand{\intitule}[1]{\par\addvspace{5pt}\Needspace{4\baselineskip}\noindent\textbf{#1}\par\nobreak}
+
+% --- Tableaux ---
+\usepackage{array,booktabs,longtable,ragged2e,needspace}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1\linewidth}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1\linewidth}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\aboverulesep}{1.5pt} \setlength{\belowrulesep}{2.5pt}
+\setlength{\LTpre}{4pt} \setlength{\LTpost}{6pt}
+\newcommand{\filet}{\arrayrulecolor{gris}\specialrule{0.3pt}{1pt}{1.5pt}\arrayrulecolor{black}}
+\usepackage{colortbl}
+\newenvironment{tableau}[1]{\par\addvspace{4pt}\noindent\small\begin{tabular}{@{}#1@{}}}{\end{tabular}\par\addvspace{4pt}}
+\newenvironment{tableaulong}[1]{\par\small\begin{longtable}{@{}#1@{}}}{\end{longtable}}
+
+% --- Figures ---
+\usepackage{graphicx,float}
+\graphicspath{{figures/}{logos/}}
+\usepackage[font={small,it}, labelfont={bf,up}, labelsep=period, skip=5pt]{caption}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+% --- Listes et code ---
+\usepackage{enumitem}
+\setlist[itemize]{label=\textbullet, leftmargin=1.3em, topsep=1pt, itemsep=2pt, parsep=0pt}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{codebloc}{Verbatim}{breaklines=true, breaksymbolleft={}, frame=single, rulecolor=\color{gris}, framesep=5pt, fontsize=\footnotesize, baselinestretch=1}
+\let\soulignement\_
+\newcommand{\code}[1]{{\NoAutoSpacing\ttfamily\def\_{\soulignement\allowbreak}#1}}
+
+% --- Liens ---
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage[hidelinks, pdfauthor={Mohamed Bouazza}, pdftitle={Intégration des courses Yellow Taxi et HVFHV de New York}, pdflang=fr]{hyperref}
+
+\begin{document}
+
+\input{parties/couverture}
+
+\renewcommand{\contentsname}{Sommaire}
+{\setlength{\parskip}{0pt}\linespread{1}\selectfont\tableofcontents}
+\thispagestyle{plain}
+\clearpage
+
+\input{parties/0_introduction}
+\input{parties/A_besoin}
+\input{parties/B_qualite}
+\input{parties/C_integration}
+\input{parties/D_architecture}
+\input{parties/E_pipeline}
+\input{parties/F_ia}
+\input{parties/G_discussion}
+\input{parties/H_conclusion}
+\input{parties/references}
+
+\clearpage
+\setcounter{section}{0}
+\renewcommand{\thesection}{Annexe \arabic{section}}
+\renewcommand{\theHsection}{annexe.\arabic{section}}
+\input{parties/annexe_1_gestion}
+\input{parties/annexe_2_code}
+\clearpage
+\input{parties/annexe_3_requetes}
+
+\end{document}

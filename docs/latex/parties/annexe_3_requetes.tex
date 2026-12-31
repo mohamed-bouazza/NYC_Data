@@ -1,0 +1,312 @@
+\section{Requêtes et résultats des six questions}
+
+Les requêtes sont lancées dans \code{notebooks/03\_reponses.ipynb}, sur les tables nettoyées.
+
+\Needspace{7\baselineskip}
+\intitule{Q1. Effet du péage de Manhattan}
+
+\begin{codebloc}
+WITH courses AS (
+    SELECT
+        CASE
+            WHEN f.est_flex_fare     THEN 'Taxi Flex Fare'
+            WHEN s.service = 'Taxi'  THEN 'Taxi hors Flex Fare'
+            ELSE s.operateur
+        END AS service,
+        d.zone_peage OR a.zone_peage AS touche_zone,
+        year(f.depart) AS annee
+    FROM fct_courses f
+    JOIN dim_service s USING (id_service)
+    JOIN dim_zone d ON d.id_zone = f.zone_dep
+    JOIN dim_zone a ON a.id_zone = f.zone_arr
+    WHERE f.confiance_geo = 'Élevé'
+),
+volumes AS (
+    SELECT
+        coalesce(service, 'Total') AS service,
+        touche_zone,
+        count(*) FILTER (annee = 2024) AS n_2024,
+        count(*) FILTER (annee = 2025) AS n_2025
+    FROM courses
+    GROUP BY GROUPING SETS ((service, touche_zone), (touche_zone))
+)
+SELECT
+    z.service,
+    z.n_2024 AS zone_2024,
+    z.n_2025 AS zone_2025,
+    round(100.0 * z.n_2025 / z.n_2024 - 100, 1) AS evolution_zone_pct,
+    round(100.0 * h.n_2025 / h.n_2024 - 100, 1) AS evolution_ailleurs_pct,
+    round(100.0 * z.n_2025 / z.n_2024 - 100.0 * h.n_2025 / h.n_2024, 1) AS difference_points
+FROM volumes z
+JOIN volumes h ON h.service = z.service AND NOT h.touche_zone
+WHERE z.touche_zone
+ORDER BY z.service = 'Total', z.service
+\end{codebloc}
+
+\Needspace{9\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.153}R{0.113}R{0.113}R{0.161}R{0.175}R{0.177}}
+\toprule
+\textbf{Service} & \textbf{Zone, 2024} & \textbf{Zone, 2025} & \textbf{Évolution zone (\%)} & \textbf{Évolution ailleurs (\%)} & \textbf{Différence (points)} \\
+\midrule
+Lyft & 1\,880\,815 & 1\,976\,186 & 5,1 & 6,9 & −1,8 \\ \filet
+Taxi Flex Fare & 332\,265 & 605\,597 & 82,3 & 234,1 & −151,9 \\ \filet
+Taxi hors Flex Fare & 2\,273\,179 & 2\,321\,498 & 2,1 & 0,8 & 1,3 \\ \filet
+Uber & 5\,155\,630 & 4\,444\,600 & −13,8 & −4,5 & −9,2 \\ \filet
+Total & 9\,641\,889 & 9\,347\,881 & −3,0 & 0,1 & −3,2 \\
+\bottomrule
+\end{tableau}
+
+\Needspace{7\baselineskip}
+\intitule{Q2. Part des taxis selon le secteur et le moment}
+
+\begin{codebloc}
+WITH courses AS (
+    SELECT
+        CASE
+            WHEN f.zone_dep IN (132, 138)      THEN 'JFK et LaGuardia'
+            WHEN z.zone_peage                  THEN 'Zone du péage'
+            WHEN z.arrondissement = 'Manhattan' THEN 'Reste de Manhattan'
+            ELSE z.arrondissement
+        END AS secteur,
+        f.tranche_horaire,
+        CAST(s.service = 'Taxi' AS INTEGER) AS taxi
+    FROM fct_courses f
+    JOIN dim_service s USING (id_service)
+    JOIN dim_zone z ON z.id_zone = f.zone_dep
+    WHERE year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
+)
+SELECT
+    secteur,
+    count(*) AS courses,
+    round(100 * avg(taxi), 1) AS part_taxi_pct,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Nuit'), 1)            AS nuit,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Pointe du matin'), 1) AS pointe_matin,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Journée'), 1)         AS journee,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Pointe du soir'), 1)  AS pointe_soir,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Soirée'), 1)          AS soiree
+FROM courses
+GROUP BY secteur
+ORDER BY part_taxi_pct DESC, courses DESC
+\end{codebloc}
+
+\Needspace{11\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.177}R{0.092}R{0.127}R{0.050}R{0.125}R{0.088}R{0.117}R{0.072}}
+\toprule
+\textbf{Secteur} & \textbf{Courses} & \textbf{Part taxi (\%)} & \textbf{Nuit} & \textbf{Pointe matin} & \textbf{Journée} & \textbf{Pointe soir} & \textbf{Soirée} \\
+\midrule
+Zone du péage & 7\,490\,887 & 31,6 & 27,1 & 25,4 & 32,1 & 34,9 & 33,1 \\ \filet
+Reste de Manhattan & 3\,663\,656 & 31,6 & 13,5 & 27,9 & 36,3 & 36,1 & 29,6 \\ \filet
+JFK et LaGuardia & 1\,027\,659 & 25,1 & 20,5 & 24,4 & 26,0 & 27,5 & 23,6 \\ \filet
+Queens & 3\,699\,185 & 2,9 & 3,6 & 2,5 & 2,4 & 3,0 & 3,6 \\ \filet
+Brooklyn & 5\,645\,431 & 2,5 & 3,4 & 2,7 & 1,9 & 2,4 & 2,7 \\ \filet
+Bronx & 2\,755\,957 & 1,2 & 1,4 & 1,6 & 1,0 & 1,0 & 1,2 \\ \filet
+Staten Island & 320\,452 & 0,1 & 0,2 & 0,2 & 0,1 & 0,1 & 0,1 \\
+\bottomrule
+\end{tableau}
+
+\Needspace{13\baselineskip}
+\intitule{Q3. Part du prix de base non versée au chauffeur}
+
+\begin{codebloc}
+SELECT
+    s.operateur,
+    year(f.depart) AS annee,
+    count(*) AS courses,
+    round(avg(f.prix_base), 2)      AS prix_base_moyen,
+    round(avg(f.paie_chauffeur), 2) AS paie_moyenne,
+    round(100 * (1 - sum(f.paie_chauffeur) / sum(f.prix_base)), 1) AS part_non_versee_pct
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+WHERE s.service = 'Appli' AND f.prix_base > 0 AND f.paie_chauffeur > 0
+GROUP BY ALL
+ORDER BY operateur, annee
+\end{codebloc}
+
+\Needspace{8\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.136}L{0.092}R{0.128}R{0.192}R{0.115}R{0.230}}
+\toprule
+\textbf{Opérateur} & \textbf{Année} & \textbf{Courses} & \textbf{Prix de base (\$)} & \textbf{Paie (\$)} & \textbf{Part non versée (\%)} \\
+\midrule
+Lyft & 2024 & 5\,658\,673 & 24,86 & 19,50 & 21,6 \\ \filet
+Lyft & 2025 & 5\,926\,944 & 25,16 & 19,70 & 21,7 \\ \filet
+Uber & 2024 & 15\,616\,336 & 25,80 & 19,58 & 24,1 \\ \filet
+Uber & 2025 & 14\,541\,366 & 28,74 & 20,66 & 28,1 \\
+\bottomrule
+\end{tableau}
+
+\Needspace{12\baselineskip}
+\intitule{Q4. Temps d'attente selon le véhicule demandé}
+
+\begin{codebloc}
+SELECT
+    s.operateur,
+    CASE WHEN f.wav_demande THEN 'Véhicule accessible' ELSE 'Véhicule ordinaire' END AS demande,
+    count(f.attente_min) AS courses,
+    round(median(f.attente_min), 2) AS attente_mediane,
+    round(quantile_cont(f.attente_min, 0.9), 2) AS attente_9_sur_10
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+WHERE s.service = 'Appli' AND year(f.depart) = 2025
+GROUP BY ALL
+ORDER BY operateur, demande DESC
+\end{codebloc}
+
+\Needspace{8\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.110}L{0.188}R{0.103}R{0.217}R{0.296}}
+\toprule
+\textbf{Opérateur} & \textbf{Demande} & \textbf{Courses} & \textbf{Attente médiane (min)} & \textbf{9 sur 10 attendent moins de (min)} \\
+\midrule
+Lyft & Véhicule ordinaire & 5\,882\,702 & 4,30 & 8,42 \\ \filet
+Lyft & Véhicule accessible & 10\,720 & 5,80 & 11,38 \\ \filet
+Uber & Véhicule ordinaire & 14\,383\,045 & 3,95 & 8,55 \\ \filet
+Uber & Véhicule accessible & 39\,125 & 7,80 & 14,17 \\
+\bottomrule
+\end{tableau}
+
+\Needspace{12\baselineskip}
+\intitule{Q4. Temps d'attente par quartier}
+
+\begin{codebloc}
+SELECT
+    z.arrondissement, z.zone,
+    count(f.attente_min) AS courses,
+    round(median(f.attente_min), 2) AS attente_mediane
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+JOIN dim_zone z ON z.id_zone = f.zone_dep
+WHERE s.service = 'Appli' AND year(f.depart) = 2025 AND f.zone_dep NOT IN (264, 265)
+GROUP BY z.id_zone, z.arrondissement, z.zone
+HAVING count(f.attente_min) >= 5000
+ORDER BY attente_mediane DESC, zone
+\end{codebloc}
+
+\Needspace{7\baselineskip}
+Résultat, 10 premières lignes sur 241 :
+
+\begin{tableaulong}{L{0.197}L{0.356}R{0.125}R{0.259}}
+\toprule
+\textbf{Arrondissement} & \textbf{Quartier} & \textbf{Courses} & \textbf{Attente médiane (min)} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Manhattan & Randalls Island & 5\,646 & 7,57 \\ \filet
+Queens & Hammels/Arverne & 35\,130 & 6,55 \\ \filet
+Queens & Far Rockaway & 49\,556 & 6,30 \\ \filet
+Queens & Rockaway Park & 12\,443 & 6,22 \\ \filet
+Staten Island & Charleston/Tottenville & 8\,766 & 6,17 \\ \filet
+Queens & JFK Airport & 366\,532 & 6,07 \\ \filet
+Staten Island & Eltingville/Annadale/Prince's Bay & 9\,741 & 5,67 \\ \filet
+Staten Island & Great Kills & 13\,951 & 5,62 \\ \filet
+Staten Island & Arden Heights & 5\,674 & 5,60 \\ \filet
+Staten Island & Oakwood & 7\,122 & 5,48 \\
+\end{tableaulong}
+
+\Needspace{9\baselineskip}
+\intitule{Q4. Temps d'attente par arrondissement}
+
+\begin{codebloc}
+SELECT z.arrondissement, count(f.attente_min) AS courses, round(median(f.attente_min), 2) AS attente_mediane
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+JOIN dim_zone z ON z.id_zone = f.zone_dep
+WHERE s.service = 'Appli' AND year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
+GROUP BY ALL
+ORDER BY attente_mediane
+\end{codebloc}
+
+\Needspace{9\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.321}R{0.253}R{0.383}}
+\toprule
+\textbf{Arrondissement} & \textbf{Courses} & \textbf{Attente médiane (min)} \\
+\midrule
+Manhattan & 7\,536\,789 & 3,77 \\ \filet
+Brooklyn & 5\,446\,579 & 4,15 \\ \filet
+Queens & 4\,322\,562 & 4,20 \\ \filet
+Bronx & 2\,694\,369 & 4,33 \\ \filet
+Staten Island & 314\,510 & 5,08 \\
+\bottomrule
+\end{tableau}
+
+\Needspace{22\baselineskip}
+\intitule{Q5. Écart de prix à trajet comparable}
+
+\begin{codebloc}
+WITH groupes AS (
+    SELECT
+        year(f.depart) AS annee, f.zone_dep, f.zone_arr, f.heure,
+        round(f.distance_km / 1.609) AS miles_arrondis,
+        avg(f.prix_hors_pourboire) FILTER (s.service = 'Taxi')  AS prix_taxi,
+        avg(f.prix_hors_pourboire) FILTER (s.service = 'Appli') AS prix_appli
+    FROM fct_courses f
+    JOIN dim_service s USING (id_service)
+    WHERE f.prix_valide AND NOT f.est_flex_fare AND f.confiance_geo = 'Élevé'
+      AND f.distance_km >= 0.5 * 1.609
+    GROUP BY ALL
+    HAVING count(*) FILTER (s.service = 'Taxi') >= 30
+       AND count(*) FILTER (s.service = 'Appli') >= 30
+)
+SELECT
+    annee,
+    count(*) AS groupes,
+    round(avg(prix_taxi), 2)  AS prix_taxi,
+    round(avg(prix_appli), 2) AS prix_appli,
+    round(avg(prix_appli - prix_taxi), 2) AS ecart,
+    round(100 * avg(CAST(prix_appli > prix_taxi AS INTEGER)), 1) AS pct_appli_plus_chere
+FROM groupes
+GROUP BY annee
+ORDER BY annee
+\end{codebloc}
+
+\Needspace{5\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.072}R{0.094}R{0.140}R{0.207}R{0.111}R{0.268}}
+\toprule
+\textbf{Année} & \textbf{Groupes} & \textbf{Prix taxi (\$)} & \textbf{Prix application (\$)} & \textbf{Écart (\$)} & \textbf{Application plus chère (\%)} \\
+\midrule
+2024 & 19\,555 & 22,16 & 28,63 & 6,46 & 99,2 \\ \filet
+2025 & 18\,941 & 22,43 & 32,58 & 10,15 & 99,8 \\
+\bottomrule
+\end{tableau}
+
+\Needspace{11\baselineskip}
+\intitule{Q6. Distance moyenne par arrondissement et par service}
+
+\begin{codebloc}
+SELECT
+    z.arrondissement,
+    round(avg(f.distance_km) FILTER (s.service = 'Taxi'), 2)  AS km_taxi,
+    round(avg(f.distance_km) FILTER (s.service = 'Appli'), 2) AS km_appli
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+JOIN dim_zone z ON z.id_zone = f.zone_dep
+WHERE year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
+GROUP BY ALL
+ORDER BY km_appli DESC
+\end{codebloc}
+
+\Needspace{9\baselineskip}
+Résultat :
+
+\begin{tableau}{L{0.337}R{0.277}R{0.344}}
+\toprule
+\textbf{Arrondissement} & \textbf{Taxi (km)} & \textbf{Application (km)} \\
+\midrule
+Queens & 18,13 & 10,29 \\ \filet
+Staten Island & 14,97 & 8,32 \\ \filet
+Manhattan & 3,90 & 8,31 \\ \filet
+Bronx & 10,21 & 6,91 \\ \filet
+Brooklyn & 8,11 & 6,62 \\
+\bottomrule
+\end{tableau}

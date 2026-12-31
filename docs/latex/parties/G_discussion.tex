@@ -1,0 +1,93 @@
+\Needspace{12\baselineskip}
+\section{Discussion, éthique et passage à l'échelle}
+
+\subsection{Bilan du choix d'architecture}\label{G1}
+
+Nous comparons nos tables à l'alternative écartée en D1 : les mêmes modèles, créés comme des vues recalculées à chaque requête.
+
+\begin{tableau}{L{0.396}R{0.175}R{0.173}R{0.191}}
+\toprule
+\textbf{Requête} & \textbf{Tables} & \textbf{Vues} & \textbf{Rapport} \\
+\midrule
+Volume par service et par année & 0,15~s & 5,68~s & 39~fois \\ \filet
+Part des taxis par heure & 0,15~s & 10,80~s & 72~fois \\ \filet
+Prix médian par service & 1,31~s & 19,58~s & 15~fois \\ \filet
+Dix liaisons les plus fréquentes & 0,33~s & 6,60~s & 20~fois \\
+\bottomrule
+\end{tableau}
+
+\Needspace{8\baselineskip}
+Durées médianes après une première lecture, sur une machine Linux de 2 cœurs et 7~Go de mémoire (\code{scripts/comparer\_virtuel.py}).
+
+\begin{itemize}
+  \item \textbf{Qualité :} les résultats sont identiques pour les quatre requêtes.
+  \item \textbf{Coût :} 6,7~Go de disque en plus, et 50 à 79 secondes de construction. Les vues ne coûtent presque rien.
+  \item \textbf{Complexité :} il faut relancer \code{dbt build} après un changement, alors que les vues sont toujours à jour.
+\end{itemize}
+
+\textbf{Conclusion.} Nous échangeons de l'espace disque contre des réponses 15 à 72~fois plus rapides. Les vues resteraient intéressantes pour quelques requêtes isolées.
+
+\Needspace{10\baselineskip}
+\subsection{Risque de ré-identification}\label{G2}
+
+Les fichiers ne contiennent aucun nom. Mais une personne qui connaît le quartier et l'heure de départ d'un voisin peut retrouver sa course, si elle est presque seule. Elle apprend alors sa destination et le prix payé.
+
+\begin{tableau}{L{0.417}R{0.219}R{0.322}}
+\toprule
+\textbf{Zone de départ~× zone d'arrivée~× heure} & \textbf{Avec la date} & \textbf{Heure de la journée seulement} \\
+\midrule
+Combinaisons observées & 15\,040\,939 & 1\,027\,529 \\ \filet
+\textbf{Combinaisons de moins de 5 courses} & \textbf{12\,294\,772 (81,7~\%)} & \textbf{451\,895 (44,0~\%)} \\ \filet
+Courses concernées & 19\,928\,652 (40,3~\%) & 899\,266 (1,8~\%) \\
+\bottomrule
+\end{tableau}
+
+La version avec la date mesure le vrai risque, car un proche connaît souvent le jour. \textbf{Oui, des trajets peuvent être ré-identifiés avec une information extérieure.}
+
+\subsection{Minimisation et licence}\label{G3}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{g3_precision}
+\caption{Part des courses seules dans leur groupe, selon la précision conservée.}
+\label{fig:g3_precision}
+\end{figure}
+
+\begin{tableau}{L{0.525}L{0.454}}
+\toprule
+\textbf{Mesure de diffusion} & \textbf{Justification} \\
+\midrule
+\textbf{Publier des résultats agrégés} & La table détaillée reste sur notre ordinateur \\ \filet
+\textbf{Remplacer l'heure exacte par une tranche horaire} & Les courses seules passent de 85,6~\% à 0,13~\% \\ \filet
+\textbf{Masquer les groupes de moins de 5 courses} & Un petit groupe peut révéler un trajet \\ \filet
+\textbf{Ne pas diffuser la colonne \code{id\_course}} & Elle permet de revenir à la ligne d'origine \\
+\bottomrule
+\end{tableau}
+
+\textbf{Exception.} Quelques courses isolées servent d'exemples dans ce rapport et dans les notebooks. Elles sont déjà publiques, et nous n'y ajoutons aucune information extérieure.
+
+\textbf{Conformité.} Aucune licence n'est nommée et les droits sont réservés (A2). Nous citons la TLC, nous restons dans un cadre pédagogique et nous ne republions pas les fichiers. Un usage commercial demanderait son accord. Ces données étant déjà publiques, nos mesures évitent d'augmenter le risque, elles ne le suppriment pas.
+
+\Needspace{10\baselineskip}
+\subsection{Limites et évolutions}\label{G4}
+
+\textbf{Échantillonnage.} Nous n'en avons pas utilisé. Il n'y a donc aucune erreur d'échantillonnage sur ces deux mois. Les vraies limites sont ailleurs :
+
+\begin{itemize}
+  \item \textbf{Période.} Deux mois de mars ne disent rien des autres saisons, ni des causes.
+  \item \textbf{Un seul ordinateur.} Le volume est limité par le disque et la mémoire.
+  \item \textbf{Lancement manuel.} Un test final en échec signale l'erreur, mais ne bloque pas la table.
+  \item \textbf{IA.} L'évaluation porte sur 8 liens, c'est peu.
+\end{itemize}
+
+\begin{tableau}{L{0.353}L{0.626}}
+\toprule
+\textbf{Évolution} & \textbf{Ce qu'elle change} \\
+\midrule
+\textbf{1. Chargement incrémental} & Ajoute un mois sans recalculer les anciens, avec des fichiers rangés par année et par mois \\ \filet
+\textbf{2. Orchestration} (Airflow, par exemple) & Télécharge, teste et alerte chaque mois. Une colonne inconnue bloque la suite jusqu'à une validation humaine \\ \filet
+\textbf{3. Calcul distribué} (Spark ou Databricks) & Répartit le calcul sur plusieurs machines \\
+\bottomrule
+\end{tableau}
+
+\textbf{Ordre de grandeur.} Notre périmètre contient environ 25 millions de lignes par mois. Sept ans feraient environ 2 milliards de lignes. C'est une estimation, car le volume change d'un mois à l'autre.

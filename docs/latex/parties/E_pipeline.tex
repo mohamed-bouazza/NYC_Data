@@ -1,0 +1,175 @@
+\Needspace{12\baselineskip}
+\section{Réaliser et valider le pipeline}
+
+\subsection{Exécution et reproductibilité}\label{E1}
+
+Le pipeline s'exécute de bout en bout en suivant seulement le README. Pour comparer deux exécutions, nous calculons une signature sur toutes les valeurs de \code{fct\_courses}. Si une seule valeur change, la signature change.
+
+\begin{tableau}{L{0.290}R{0.106}R{0.126}R{0.138}L{0.255}}
+\toprule
+\textbf{Exécution} & \textbf{Durée} & \textbf{Étapes} & \textbf{Lignes} & \textbf{Signature} \\
+\midrule
+1. Projet d'origine & 68,79~s & 34 sur 34 & 49\,432\,499 & 14597001106171797340 \\ \filet
+2. Clone neuf du dépôt & 63,70~s & 34 sur 34 & 49\,432\,499 & 14597001106171797340 \\ \filet
+3. Clone neuf, deuxième fois & 70,58~s & 34 sur 34 & 49\,432\,499 & 14597001106171797340 \\
+\bottomrule
+\end{tableau}
+
+Ces exécutions du 31/12/2026 sont faites sous Linux, et les trois tables sont identiques. La version précédente du pipeline, lancée aussi sous Windows (50 et 79~s), donnait la même signature sur les deux systèmes. Le test depuis un clone neuf a révélé un défaut : le dossier de la base n'était pas créé. Il est corrigé dans \code{extraire.py}. Les fichiers de réponses du clone sont aussi identiques.
+
+\Needspace{13\baselineskip}
+\subsection{Écart entre l'architecture et le prototype}\label{E2}
+
+Aucun composant n'est simulé.
+
+\begin{tableau}{L{0.402}L{0.173}L{0.383}}
+\toprule
+\textbf{Composant} & \textbf{État} & \textbf{Explication} \\
+\midrule
+Extraction, stockage brut, staging, nettoyage, étoile & Implémenté & Sur la totalité des fichiers réels \\ \filet
+Quarantaine & Implémenté & 113\,053~lignes avec leur motif \\ \filet
+Contrôle qualité & Implémenté & 25 tests dbt \\ \filet
+Blocage si un test final échoue & Partiel & dbt signale l'échec, mais la table est déjà créée \\ \filet
+Mise à disposition & Partiel & Notebooks et fichiers CSV, sans tableau de bord \\ \filet
+Catalogue & Partiel & Descriptions dans dbt, site non publié \\ \filet
+Exécution mensuelle automatique & Décrit seulement & Inutile pour deux mois fixes \\
+\bottomrule
+\end{tableau}
+
+\Needspace{10\baselineskip}
+\subsection{Lignes écartées et valeurs corrigées}\label{E3}
+
+\begin{tableau}{L{0.577}R{0.402}}
+\toprule
+\textbf{Étape} & \textbf{Lignes} \\
+\midrule
+Fichiers bruts & 49\,545\,552 \\ \filet
+Écartées : ligne négative d'une annulation & 112\,964 \\ \filet
+Écartées : ligne négative isolée & 33 \\ \filet
+Écartées : départ hors de mars & 56 \\ \filet
+\textbf{Table finale} & \textbf{49\,432\,499 (99,77~\%)} \\
+\bottomrule
+\end{tableau}
+
+Les valeurs effacées dans les courses gardées sont détaillées en C4 : durées, distances, prix et attentes. En plus, 2\,459 durées de Yellow sont corrigées du changement d'heure.
+
+\subsection{Qualité avant et après}\label{E4}
+
+\textbf{Définitions.} \emph{Complétude} : part des courses dont la durée, la distance et le prix sont renseignés et non écartés. \emph{Unicité} : part des lignes sans annulation ni identifiant répété. \emph{Validité} : part des courses sans durée, distance ou date impossible. \emph{Cohérence tarifaire} : part des courses avec un prix hors pourboire entre 0 et 1\,000~\$ et non annulé, recalculé avec la formule de C2 pour chaque service. \emph{Intégrité référentielle} : part des zones présentes dans la table.
+
+\begin{tableau}{L{0.275}R{0.160}R{0.160}R{0.159}R{0.160}}
+\toprule
+\textbf{Métrique (avant → après)} & \textbf{Yellow 2024} & \textbf{Yellow 2025} & \textbf{HVFHV 2024} & \textbf{HVFHV 2025} \\
+\midrule
+Complétude & 100 → 96,42~\% & 100 → 95,44~\% & 100 → 99,98~\% & 100 → 99,70~\% \\ \filet
+Unicité & 97,54 → \textbf{100~\%} & 96,71 → \textbf{100~\%} & 100 → 100~\% & 100 → 100~\% \\ \filet
+Validité & 97,47 → \textbf{100~\%} & 96,92 → \textbf{100~\%} & 99,99 → \textbf{100~\%} & 99,99 → \textbf{100~\%} \\ \filet
+Cohérence tarifaire & 97,53 → 98,75~\% & 96,69 → 98,32~\% & 100 → 100~\% & 99,71 → 99,71~\% \\ \filet
+Intégrité référentielle & 100 → 100~\% & 100 → 100~\% & 100 → 100~\% & 100 → 100~\% \\
+\bottomrule
+\end{tableau}
+
+Après le pipeline, une valeur impossible devient vide. La validité atteint donc 100~\%, mais la complétude baisse un peu. C'est un choix : \textbf{nous préférons une valeur absente à une valeur fausse.}
+
+\textbf{Un défaut trouvé par nos tests.} 104 prix égaux à 0~\$ étaient marqués valides, à cause des nombres décimaux : −9,69 + 6,94 + 2,75 donne 0,00000000000000088 au lieu de 0. Nous arrondissons maintenant au centime avant de vérifier.
+
+\subsection{Réponses aux questions analytiques}\label{E5}
+
+\textbf{Q1. Le péage de Manhattan.} Une course touche la zone si elle y commence ou s'y termine.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{q1_peage}
+\caption{Évolution du nombre de courses entre mars 2024 et mars 2025.}
+\label{fig:q1_peage}
+\end{figure}
+
+L'évolution d'Uber est plus basse de 9,2~points dans la zone que dans le reste de la ville. Pour Lyft, elle est plus basse de 1,8~point. Pour les taxis classiques, elle est plus haute de 1,3~point. Tous services réunis, l'écart est de −3,2~points.
+
+\textbf{Un piège évité.} Tous taxis confondus, la hausse dans la zone est de 12,3~\%. Mais elle vient surtout des Flex Fare, qui passent de 332\,265 à 605\,597 courses. Sans eux, elle n'est que de 2,1~\%.
+
+\Needspace{12\baselineskip}
+\textbf{Q2. La présence des taxis, mars 2025.} Part des taxis dans les départs :
+
+\begin{tableau}{L{0.230}R{0.071}R{0.069}R{0.166}R{0.098}R{0.155}R{0.082}}
+\toprule
+\textbf{Secteur de départ} & \textbf{Total} & \textbf{Nuit} & \textbf{Pointe du matin} & \textbf{Journée} & \textbf{Pointe du soir} & \textbf{Soirée} \\
+\midrule
+Zone du péage & 31,6~\% & 27,1~\% & 25,4~\% & 32,1~\% & 34,9~\% & 33,1~\% \\ \filet
+Reste de Manhattan & 31,6~\% & 13,5~\% & 27,9~\% & 36,3~\% & 36,1~\% & 29,6~\% \\ \filet
+JFK et LaGuardia & 25,1~\% & 20,5~\% & 24,4~\% & 26,0~\% & 27,5~\% & 23,6~\% \\ \filet
+Queens, hors aéroports & 2,9~\% & 3,6~\% & 2,5~\% & 2,4~\% & 3,0~\% & 3,6~\% \\ \filet
+Brooklyn & 2,5~\% & 3,4~\% & 2,7~\% & 1,9~\% & 2,4~\% & 2,7~\% \\ \filet
+Bronx & 1,2~\% & 1,4~\% & 1,6~\% & 1,0~\% & 1,0~\% & 1,2~\% \\ \filet
+Staten Island & 0,1~\% & 0,2~\% & 0,2~\% & 0,1~\% & 0,1~\% & 0,1~\% \\
+\bottomrule
+\end{tableau}
+
+Les taxis jaunes sont presque absents hors de Manhattan et des aéroports. Les taxis verts ne sont pas dans notre périmètre.
+
+\intitule{Q3 et Q4. La paie et l'attente}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{q3_q4}
+\caption{Part du prix de base non versée au chauffeur, et attente selon le véhicule demandé.}
+\label{fig:q3_q4}
+\end{figure}
+
+Chez Uber, le prix de base moyen monte de 2,94~\$ (25,80~\$ à 28,74~\$), mais la paie de 1,08~\$ seulement (19,58~\$ à 20,66~\$). Un client qui demande un véhicule accessible en fauteuil roulant attend environ deux fois plus longtemps chez Uber. L'attente médiane va de 3,77~min à Manhattan à 5,08~min à Staten Island.
+
+\Needspace{7\baselineskip}
+\intitule{Q5 et Q6. Le prix et la distance}
+
+\begin{tableau}{L{0.532}R{0.212}R{0.212}}
+\toprule
+ & \textbf{Mars 2024} & \textbf{Mars 2025} \\
+\midrule
+Prix moyen en taxi, trajets comparables & 22,16~\$ & 22,43~\$ \\ \filet
+Prix moyen en application, trajets comparables & 28,63~\$ & 32,58~\$ \\ \filet
+\textbf{Q5. Écart} & \textbf{6,46~\$} & \textbf{10,15~\$} \\
+\bottomrule
+\end{tableau}
+
+En mars 2025, l'application est plus chère dans 99,8~\% des 18\,941 groupes comparés. \textbf{Q6 :} au départ de Manhattan, un trajet fait en moyenne 3,90~km en taxi et 8,31~km en application. Dans le Queens, où se trouvent les deux aéroports, c'est l'inverse : 18,13~km et 10,29~km.
+
+\Needspace{7\baselineskip}
+\intitule{Lecture pour les décisions}
+
+\begin{itemize}
+  \item \textbf{D1.} Les courses reculent plus dans la zone du péage qu'ailleurs, et ce recul vient d'Uber. Le péage est une explication possible, pas une preuve.
+  \item \textbf{D2.} Les taxis jaunes sont presque absents de quatre arrondissements sur cinq, hors aéroports. À trajet comparable, ils sont moins chers : rien ne montre que leur tarif soit trop élevé.
+  \item \textbf{D3.} La part non versée augmente chez Uber, pas chez Lyft. L'accès en fauteuil roulant reste plus lent chez les deux opérateurs.
+\end{itemize}
+
+\textbf{Limites.} Deux mois ne prouvent pas une cause. Mars 2024 compte un vendredi de plus et un lundi de moins que mars 2025. La part non versée n'est pas un bénéfice : elle peut couvrir d'autres coûts. Les clients qui ont annulé ne sont pas dans les fichiers.
+
+\Needspace{10\baselineskip}
+\subsection{Comparaison avec le rapport officiel de la TLC}\label{E6}
+
+Nous comparons la table finale au rapport mensuel de la TLC~\cite{tlc-mensuel}, avec ses définitions~\cite{tlc-dictionnaire}.
+
+\begin{tableaulong}{L{0.483}L{0.066}R{0.108}R{0.183}R{0.075}}
+\toprule
+\textbf{Indicateur} & \textbf{Année} & \textbf{TLC} & \textbf{Notre résultat} & \textbf{Écart} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Courses par jour, Yellow & 2024 & 114\,353 & 114\,139 & −0,19~\% \\ \filet
+ & 2025 & 132\,177 & 131\,501 & −0,51~\% \\ \filet
+Courses par jour, HVFHV & 2024 & 686\,479 & 686\,477 & 0,00~\% \\ \filet
+ & 2025 & 662\,479 & 662\,480 & 0,00~\% \\ \filet
+Recette par jour, Yellow & 2024 & 2\,731\,140~\$ & 2\,766\,322~\$ & +1,29~\% \\ \filet
+ & 2025 & 3\,092\,309~\$ & 3\,129\,100~\$ & +1,19~\% \\ \filet
+Durée moyenne, Yellow & 2024 & 15,6~min & 16,0~min & +0,4~min \\ \filet
+ & 2025 & 15,3~min & 15,7~min & +0,4~min \\ \filet
+Paiement par carte et Flex Fare, Yellow, fichiers bruts & 2024 & 84~\% & 84,4~\% & +0,4~pt \\ \filet
+ & 2025 & 87~\% & 87,3~\% & +0,3~pt \\
+\end{tableaulong}
+
+\textbf{Le nettoyage réduit l'écart et change son sens.} Avec les fichiers bruts, Yellow dépasse le chiffre officiel de 1,06~\% en 2024 et de 1,17~\% en 2025. Sans les lignes négatives, il est inférieur de 0,19~\% et 0,51~\%. Une règle moins complète, qui garde les annulations dont la zone d'arrivée est différente, serait plus proche (−0,02~\% et −0,31~\%), mais elle compterait deux fois la même course. La TLC n'explique pas comment elle compte ces lignes : cette comparaison contrôle l'ordre de grandeur, elle ne prouve pas notre règle.
+
+\textbf{Ce que l'on apprend sur le paiement.} La TLC divise les courses payées par carte par toutes les courses. Avec la carte seule, nous trouvons 72,5~\% et 65,2~\%, loin de 84~\% et 87~\%. En ajoutant les Flex Fare, nous retrouvons ses chiffres. Elle semble donc les compter comme payées par carte.
+
+\textbf{Explication des écarts.} La TLC définit la recette comme la somme des tarifs, suppléments, taxes et péages, sans les pourboires par carte, comme notre prix hors pourboire. Son dictionnaire ne décrit aucun filtre. L'écart restant peut venir de courses qu'elle exclut, ou de fichiers corrigés après le rapport.

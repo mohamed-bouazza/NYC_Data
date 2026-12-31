@@ -4,7 +4,7 @@ Ce projet réunit les courses des taxis jaunes et celles d'Uber et Lyft (HVFHV),
 
 ![Architecture du pipeline](docs/schemas/architecture.png)
 
-**Rapport complet :** [docs/rapport.pdf](docs/rapport.pdf)
+**Rapport complet :** [docs/rapport.pdf](docs/rapport.pdf), source LaTeX dans [docs/latex](docs/latex)
 
 ## Résultats principaux
 
@@ -79,6 +79,16 @@ uv run python ia/evaluer.py
 uv run python scripts/comparer_virtuel.py
 ```
 
+**7. Facultatif : recompiler le rapport**
+
+```
+cd docs/latex
+latexmk -xelatex rapport.tex
+cd ../..
+```
+
+Sur Overleaf : importer le dossier `docs/latex` et choisir le compilateur XeLaTeX.
+
 Fermer les notebooks avant de relancer `dbt build` : DuckDB n'accepte qu'un seul programme en écriture.
 
 ## Résultat attendu
@@ -124,7 +134,7 @@ Les adresses, tailles et empreintes sont dans [`outputs/manifeste_sources.csv`](
 | `notebooks/` | Exploration, qualité, réponses et contrôles |
 | `ia/` | Alignement des colonnes par IA, annotations et évaluation |
 | `outputs/` | Résultats et manifeste des sources |
-| `docs/` | Rapport, schémas et version détaillée de chaque partie |
+| `docs/` | Rapport (PDF et source LaTeX), schémas et version détaillée de chaque partie |
 
 ## Auteur
 

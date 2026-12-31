@@ -12,3 +12,13 @@ pipeline/target/
 pipeline/logs/
 pipeline/.user.yml
 logs/
+
+# Fichiers produits par LaTeX
+docs/latex/*.aux
+docs/latex/*.fdb_latexmk
+docs/latex/*.fls
+docs/latex/*.log
+docs/latex/*.out
+docs/latex/*.toc
+docs/latex/*.xdv
+docs/latex/*.pdf

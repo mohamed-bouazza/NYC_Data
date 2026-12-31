@@ -1,0 +1,78 @@
+\Needspace{11\baselineskip}
+\section{Comprendre le besoin et les données}
+
+\subsection{Utilisateurs cibles et décisions}\label{A1}
+
+Ces profils sont un scénario que nous proposons. La MTA gère le métro, les bus et le péage de Manhattan. La TLC régule les taxis et les VTC.
+
+\begin{tableau}{L{0.253}L{0.373}L{0.331}}
+\toprule
+\textbf{Utilisateur} & \textbf{Décision à éclairer} & \textbf{Indicateur} \\
+\midrule
+Responsable du péage, MTA & \textbf{D1.} Faut-il ajuster le péage pour les taxis et les applications ? & Évolution des courses dans la zone du péage et ailleurs \\ \filet
+Responsable des taxis, TLC & \textbf{D2.} Où soutenir les taxis, et faut-il revoir leur tarif ? & Part des taxis, écart de prix, distance \\ \filet
+Responsable des applications, TLC & \textbf{D3.} Faut-il renforcer les règles sur la paie et l'accessibilité ? & Part non versée au chauffeur, temps d'attente \\
+\bottomrule
+\end{tableau}
+
+D1 et D2 ont besoin des deux sources, ce qui justifie l'intégration. Le système éclaire ces décisions, il ne les prend pas.
+
+\Needspace{13\baselineskip}
+\subsection{Cartographie des sources}\label{A2}
+
+\begin{tableau}{L{0.172}L{0.278}L{0.278}L{0.209}}
+\toprule
+\textbf{Critère} & \textbf{Yellow} & \textbf{HVFHV} & \textbf{Zones} \\
+\midrule
+Contenu & Taxis jaunes & Uber et Lyft & Quartiers de New York \\ \filet
+Format & Parquet & Parquet & CSV \\ \filet
+Lignes, mars 2024 & 3\,582\,628 & 21\,280\,788 & 265 \\ \filet
+Lignes, mars 2025 & 4\,145\,257 & 20\,536\,879 & 265 \\ \filet
+Colonnes & 19 puis 20 & 24 puis 25 & 4 \\ \filet
+Publication & Mensuelle, environ 2 mois de retard & Mensuelle, environ 2 mois de retard & Non indiquée \\ \filet
+Version en ligne & 22/05/2024, 21/05/2025 & 22/05/2024, 21/05/2025 & 22/02/2024 \\ \filet
+Licence & Aucune licence nommée & Aucune licence nommée & Aucune licence nommée \\
+\bottomrule
+\end{tableau}
+
+\textbf{Incertitudes.} La page de la TLC~\cite{tlc-donnees} ne nomme aucune licence et les droits sont réservés à la Ville de New York~\cite{nyc-conditions}. Nous citons la source et ne republions pas les fichiers. La TLC diffuse des données transmises par d'autres et ne garantit pas leur exactitude : nous les contrôlons en partie B.
+
+\subsection{Entités, clés et relations}\label{A3}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{modele_conceptuel}
+\caption{Modèle conceptuel des sources.}
+\label{fig:modele_conceptuel}
+\end{figure}
+
+Les courses n'ont aucun identifiant. Leur seul point commun est la table des zones, dont la clé est \code{LocationID}. Le nom de la zone ne peut pas servir de clé : il y a 262 noms pour 265 zones. \og Corona\fg{} existe par exemple deux fois.
+
+\Needspace{11\baselineskip}
+\subsection{Questions analytiques}\label{A4}
+
+\begin{tableau}{L{0.034}L{0.293}L{0.089}L{0.232}L{0.266}}
+\toprule
+\textbf{N°} & \textbf{Question} & \textbf{Décision} & \textbf{Champs utilisés} & \textbf{Résultat attendu} \\
+\midrule
+\textbf{Q1} & Les courses ont-elles plus baissé dans la zone du péage qu'ailleurs ? & D1 & service, année, zones & Évolution dans la zone, ailleurs, et différence \\ \filet
+\textbf{Q2} & Où et quand les taxis sont-ils les moins présents ? & D2 & service, zone, tranche horaire & Une part entre 0 et 100~\% par secteur \\ \filet
+\textbf{Q3} & Quelle part du prix de base n'est pas versée au chauffeur ? & D3 & opérateur, prix de base, paie & 4~lignes : 2 opérateurs, 2 années \\ \filet
+\textbf{Q4} & Qui attend le plus longtemps ? & D3 & demande, départ, zone, véhicule & Attente médiane entre 0 et 60~min \\ \filet
+\textbf{Q5} & Quel est l'écart de prix à trajet comparable ? & D2 & service, zones, heure, distance, prix & Un écart en dollars par année \\ \filet
+\textbf{Q6} & Quelle est la distance moyenne par service ? & D2 & service, distance, arrondissement & Une ligne par arrondissement, en km \\
+\bottomrule
+\end{tableau}
+
+Q1, Q2, Q5 et Q6 croisent Yellow et HVFHV. Q3 et Q4 portent sur HVFHV, car Yellow ne donne ni la paie du chauffeur, ni l'heure de la demande. Les requêtes SQL sont en annexe 3.
+
+Pour Q5, deux trajets sont comparables s'ils ont les mêmes zones, la même heure et la même distance arrondie au mile, avec au moins 30 courses de chaque service.
+
+\Needspace{8\baselineskip}
+\subsection{Axes d'intégration}\label{A5}
+
+\begin{itemize}
+  \item \textbf{Données : hétérogènes.} Yellow et HVFHV n'ont ni les mêmes colonnes, ni les mêmes noms, ni toujours le même sens.
+  \item \textbf{Temps : batch.} La TLC publie un fichier par mois. Le temps réel n'apporterait rien.
+  \item \textbf{Architecture : matérialisée.} Les six questions lisent la même table nettoyée, donc elles appliquent les mêmes règles.
+\end{itemize}

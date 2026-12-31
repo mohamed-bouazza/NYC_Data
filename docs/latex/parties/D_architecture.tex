@@ -1,0 +1,73 @@
+\Needspace{12\baselineskip}
+\section{Choisir l'architecture}
+
+\subsection{Approche retenue}\label{D1}
+
+\begin{tableau}{L{0.245}L{0.314}L{0.398}}
+\toprule
+\textbf{Approche} & \textbf{Limite dans notre cas} & \textbf{Décision} \\
+\midrule
+\textbf{ELT dans DuckDB, avec dbt} & Prend 6,7~Go de disque & \textbf{Retenue} : le brut est conservé, une règle se corrige sans tout télécharger \\ \filet
+ETL & Une erreur de règle oblige à reprendre l'extraction & Écartée \\ \filet
+Entrepôt cloud & Coût et compte à gérer, pour 1,1~Go de fichiers & Écartée \\ \filet
+Lakehouse & Trop complexe pour deux mois et un seul poste & Écartée, à revoir en G4 \\ \filet
+\textbf{Virtualisation} & Tout le nettoyage est recalculé à chaque requête & Écartée, comparée par la mesure en G1 \\
+\bottomrule
+\end{tableau}
+
+\textbf{L'intérêt de l'ELT en pratique.} Un test a montré que 104 prix à 0~\$ étaient marqués valides (E4). Nous avons corrigé une ligne de SQL et relancé le pipeline, sans nouvelle extraction.
+
+\subsection{Batch ou streaming}\label{D2}
+
+Nous choisissons le \textbf{batch mensuel}. La TLC publie un fichier par mois, avec environ deux mois de retard : le temps réel est impossible avec cette source. Les décisions de A1 se prennent sur plusieurs mois, donc quelques jours de latence sont acceptables. Enfin, un traitement complet dure 50 à 79 secondes sur un ordinateur personnel, avec des outils gratuits. Le streaming ajouterait un coût de maintenance sans information plus récente.
+
+\subsection{Flux complet}\label{D3}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{architecture}
+\caption{Architecture du pipeline.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Ingestion.} \code{extraire.py} télécharge les cinq fichiers. Il s'arrête avec un message clair si une adresse, un format ou une empreinte change.
+  \item \textbf{Staging.} Trois vues donnent les mêmes noms de colonnes aux deux sources, sans copier les données.
+  \item \textbf{Intermediate.} \code{int\_courses} réunit les courses et applique les règles de C4. Les lignes écartées vont dans \code{quarantaine}, avec leur motif.
+  \item \textbf{Marts.} Le modèle en étoile sert à toutes les réponses.
+  \item \textbf{Contrôle.} 23 tests vérifient les tables : clés, relations et règles métier. 2 tests vérifient la règle des annulations sur des exemples réels.
+\end{itemize}
+
+\Needspace{11\baselineskip}
+\subsection{Grille de compromis}\label{D4}
+
+\begin{tableau}{L{0.233}L{0.488}L{0.237}}
+\toprule
+\textbf{Critère} & \textbf{Notre solution} & \textbf{Évaluation} \\
+\midrule
+\textbf{Coût} & Outils gratuits, un seul ordinateur & Fort \\ \filet
+\textbf{Complexité} & SQL et une commande principale, \code{dbt build} & Fort \\ \filet
+\textbf{Performance} & 0,15 à 1,31~s par requête testée (G1) & Fort \\ \filet
+\textbf{Évolutivité} & Limitée au disque et à la mémoire d'un poste & Limite acceptée \\ \filet
+\textbf{Fraîcheur} & Mensuelle, comme la source & Suffisante \\ \filet
+\textbf{Maintenabilité} & Une étape par fichier, tests, code dans Git & Fort \\
+\bottomrule
+\end{tableau}
+
+\subsection{Gouvernance et lignage}\label{D5}
+
+\textbf{Documentation.} \code{manifeste\_sources.csv} décrit les sources (taille, version, date, empreinte). Les fichiers \code{.yml} de dbt décrivent les tables, et \code{dbt docs generate} produit le catalogue et le graphe de lignage. Le vocabulaire commun est en C3. \textbf{Responsable de la donnée et du pipeline :} Mohamed Bouazza. \textbf{Producteur :} la TLC.
+
+\Needspace{8\baselineskip}
+\intitule{Exemple de lignage : le prix de la course \code{yellow\_2025-1204}}
+
+\begin{tableau}{L{0.378}L{0.600}}
+\toprule
+\textbf{Étape} & \textbf{Valeur} \\
+\midrule
+Fichier brut, ligne 1204 & \code{total\_amount} = 20,41~\$ et \code{tip\_amount} = 1,86~\$ \\ \filet
+\code{stg\_yellow} & 20,41 − 1,86 = 18,55~\$ \\ \filet
+\code{int\_courses} & Arrondi au centime, valide car entre 0 et 1\,000~\$ \\ \filet
+\code{fct\_courses} & \code{prix\_hors\_pourboire} = \textbf{18,55~\$} \\
+\bottomrule
+\end{tableau}

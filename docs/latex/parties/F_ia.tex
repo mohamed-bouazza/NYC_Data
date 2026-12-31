@@ -1,0 +1,100 @@
+\Needspace{11\baselineskip}
+\section{Intelligence artificielle appliquée à l'intégration}
+
+\subsection{Où l'IA peut aider}\label{F1}
+
+\begin{tableau}{L{0.212}L{0.246}L{0.500}}
+\toprule
+\textbf{Étape} & \textbf{Usage possible} & \textbf{Décision} \\
+\midrule
+\textbf{Alignement des schémas} & Trouver les colonnes de même sens & \textbf{Réalisé} \\ \filet
+Détection d'anomalies & Repérer des courses inhabituelles & Non retenu : nos règles trouvent déjà les valeurs impossibles, et une course rare n'est pas forcément fausse \\ \filet
+Imputation & Deviner les valeurs manquantes & Non retenu : une valeur absente vaut mieux qu'une valeur inventée \\ \filet
+Documentation & Décrire les colonnes & Utilisé, avec relecture (F7) \\
+\bottomrule
+\end{tableau}
+
+\subsection*{Synthèse IA (F2 à F7)}
+\addcontentsline{toc}{subsection}{Synthèse IA (F2 à F7)}
+
+\subsection{Fiche technique}\label{F2}
+
+\textbf{Tâche.} Trouver quelle colonne Yellow correspond à quelle colonne HVFHV, avec les schémas de 2025 : \textbf{500 paires} (20~× 25).
+
+\textbf{Modèle.} \code{all-MiniLM-L6-v2}~\cite{minilm}, déjà entraîné, version \code{1110a243fdf4}, avec sentence-transformers 6.3.0. Chaque colonne est décrite par une phrase en anglais (\code{ia/descriptions.csv}). Le modèle transforme la phrase en 384 nombres, et la similarité cosinus compare deux phrases.
+
+\textbf{Décision.} Un lien est proposé si chaque colonne est la préférée de l'autre (\emph{choix mutuel}). Cette règle n'a aucun seuil à régler. Il n'y a ni entraînement, ni prompt, ni tirage au hasard, donc pas de graine nécessaire.
+
+\textbf{Base de référence.} La même règle, appliquée à la ressemblance des noms, lettre par lettre.
+
+\subsection{Vérité terrain}\label{F3}
+
+Les 500 paires possibles sont annotées, donc sans tirage. Deux personnes les ont jugées séparément, avant de voir les réponses de l'IA. Elles sont d'accord sur 498 paires : \textbf{kappa de Cohen = 0,90}.
+
+Les deux désaccords sont les pourboires et les frais d'aéroport. La règle finale est stricte : deux colonnes sont reliées si leur \textbf{définition est la même}. La réponse est donc \og non\fg{} aux deux, et les données le confirment. En mars 2025, un pourboire est enregistré dans 93,7~\% des courses en taxi payées par carte, et dans 0,05~\% de celles payées en espèces. Pour une arrivée à JFK ou LaGuardia, les frais sont présents dans 0,8~\% des courses en taxi et 97,6~\% en application. Cette règle a aussi fait retirer \code{fare\_amount} avec \code{base\_passenger\_fare}, reliés au départ par les deux annotateurs. Ce retrait a été proposé après un premier essai de l'IA et il l'avantage : nous donnons donc aussi le score du corrigé large. Enfin, la table C2 était connue avant l'annotation. Le corrigé strict contient \textbf{8 liens}, et le corrigé large 11.
+
+\Needspace{8\baselineskip}
+\subsection{Performances}\label{F4}
+
+\begin{tableau}{L{0.157}R{0.099}R{0.099}R{0.100}R{0.072}R{0.064}R{0.116}R{0.142}}
+\toprule
+\textbf{Méthode} & \textbf{Proposés} & \textbf{Corrects} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Exactitude} & \textbf{F1, règle large} \\
+\midrule
+Toujours \og non\fg{} & 0 & 0 & 0~\% & 0~\% & 0~\% & 98,4~\% & 0~\% \\ \filet
+Noms & 12 & 7 & 58,3~\% & 87,5~\% & 70,0~\% & 98,8~\% & 69,6~\% \\ \filet
+\textbf{IA} & 13 & \textbf{8} & \textbf{61,5~\%} & \textbf{100~\%} & \textbf{76,2~\%} & \textbf{99,0~\%} & \textbf{75,0~\%} \\
+\bottomrule
+\end{tableau}
+
+L'exactitude est trompeuse : répondre toujours \og non\fg{} donne 98,4~\% sans rien trouver. Nous utilisons donc le F1. L'IA est devant, mais d'\textbf{un seul lien} : elle relie \code{trip\_distance} à \code{trip\_miles}, alors que la méthode des noms choisit \code{trip\_time}. Avec 8 liens, nous ne pouvons pas conclure qu'elle est meilleure en général.
+
+\Needspace{10\baselineskip}
+\subsection{Cas d'échec}\label{F5}
+
+\begin{tableau}{L{0.343}R{0.066}L{0.548}}
+\toprule
+\textbf{Faux lien proposé} & \textbf{Score} & \textbf{Explication probable} \\
+\midrule
+\code{Airport\_fee} et \code{airport\_fee} & 0,91 & Phrases presque identiques : \og départs\fg{} et \og départs et arrivées\fg{} ne sont pas distingués \\ \filet
+\code{payment\_type} et \code{shared\_request\_flag} & 0,63 & Les deux phrases parlent du passager et de son trajet \\ \filet
+\code{passenger\_count} et \code{shared\_match\_flag} & 0,53 & \og Passenger\fg{} et \og vehicle\fg{} sont dans les deux phrases \\ \filet
+\code{VendorID} et \code{dispatching\_base\_num} & 0,48 & Les deux phrases parlent d'un acteur lié à la course \\ \filet
+\code{store\_and\_fwd\_flag} et \code{on\_scene\_datetime} & 0,44 & Aucun sens commun, c'est le choix le moins mauvais \\
+\bottomrule
+\end{tableau}
+
+Les quatre dernières colonnes Yellow n'ont pas d'équivalent : le choix mutuel reconnaît mal les colonnes sans partenaire. Un seuil ne réglerait rien, car des faux liens (0,63) ont un meilleur score que de vrais liens (0,58 pour les horaires).
+
+\Needspace{12\baselineskip}
+\subsection{Risques et contrôles}\label{F6}
+
+\begin{tableau}{L{0.212}L{0.426}L{0.319}}
+\toprule
+\textbf{Risque} & \textbf{Observation} & \textbf{Contrôle} \\
+\midrule
+Faux positifs & 5 propositions sur 13 & Un humain valide chaque lien avant usage \\ \filet
+Faux négatifs & 0 (strict), 2 (large) & Relire les colonnes sans lien \\ \filet
+Biais & 3 des 8 liens ont la même phrase des deux côtés, donc trop faciles & Descriptions figées après l'évaluation \\ \filet
+Opacité & Le modèle n'explique pas ses choix & F5 donne des interprétations \\ \filet
+Hallucination & Le modèle choisit dans une liste fermée & Sans objet \\ \filet
+Coût, reproductibilité & 91~Mo, gratuit, version fixée & Même résultat sous Windows et Linux \\ \filet
+Liens par calcul & La durée et le prix total ne sont pas trouvés & Définis à la main en C2 \\
+\bottomrule
+\end{tableau}
+
+\textbf{Validation humaine obligatoire} avant d'ajouter un lien au pipeline, et à chaque nouvelle colonne de la TLC.
+
+\Needspace{8\baselineskip}
+\subsection{Déclaration d'usage de l'IA générative}\label{F7}
+
+\begin{tableau}{L{0.194}L{0.399}L{0.364}}
+\toprule
+\textbf{Outil} & \textbf{Usage} & \textbf{Vérification effectuée} \\
+\midrule
+Claude Code (Claude Opus 5.6) & Écriture du code : SQL, tests, scripts, notebooks. Descriptions des 45 colonnes (F2) & 25 tests, exécutions répétées avec la même signature, descriptions relues \\ \filet
+Claude Code & Recherche dans les données, mesures et contrôles & Scripts et résultats fournis dans le dépôt \\ \filet
+Claude Code & Rédaction et mise en page du rapport, graphiques et schémas & Chiffres comparés aux fichiers de \code{outputs/} \\
+\bottomrule
+\end{tableau}
+
+L'étudiant a dirigé le projet : il a choisi la période, les questions et la logique des règles, et il a pris les décisions. Les annotations sont humaines.

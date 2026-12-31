@@ -1,0 +1,16 @@
+\partie{Introduction}
+
+À New York, les courses des taxis jaunes (Yellow) et celles d'Uber et Lyft (HVFHV, \emph{High Volume For-Hire Vehicles}) sont publiées dans des fichiers séparés. Les colonnes, les règles de prix et la qualité sont différentes. On ne peut donc pas les comparer directement.
+
+Ce projet les réunit dans un seul jeu de données fiable. Il porte sur \textbf{mars 2024 et mars 2025}, soit \textbf{49\,545\,552 courses}, toutes traitées, sans échantillon. Entre ces deux dates, le schéma change : la colonne \code{cbd\_congestion\_fee} apparaît avec le péage de Manhattan, qui commence le 5 janvier 2025. Comparer le même mois évite de confondre évolution et saison.
+
+\Needspace{7\baselineskip}
+\intitule{Trois résultats à retenir}
+
+\begin{itemize}
+  \item Le pipeline garde 99,77~\% des lignes, passe 25 tests et donne la même table à chaque exécution.
+  \item Le nombre de courses par jour diffère de 0,51~\% au maximum des chiffres officiels de la TLC (\emph{Taxi and Limousine Commission}).
+  \item Après le début du péage, Uber recule de 13,8~\% dans la zone concernée, contre 4,5~\% dans le reste de la ville.
+\end{itemize}
+
+Le code, les données agrégées et les notebooks sont dans le dépôt \href{https://github.com/mohamed-bouazza/NYC\_Data}{\nolinkurl{github.com/mohamed-bouazza/NYC_Data}}.

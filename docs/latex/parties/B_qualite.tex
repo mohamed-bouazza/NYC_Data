@@ -1,0 +1,156 @@
+\section{Diagnostiquer l'hétérogénéité et la qualité}
+
+Toutes les mesures portent sur la totalité des fichiers. Les scripts sont dans \code{notebooks/02\_qualite.ipynb}.
+
+\Needspace{12\baselineskip}
+\subsection{Différences de schéma}\label{B1}
+
+\begin{tableau}{L{0.442}L{0.537}}
+\toprule
+\textbf{Contrôle} & \textbf{Résultat} \\
+\midrule
+Colonnes ajoutées entre 2024 et 2025 & \code{cbd\_congestion\_fee}, dans les deux sources \\ \filet
+Colonnes disparues, types ou noms modifiés entre 2024 et 2025 & Aucun \\ \filet
+Noms identiques entre Yellow et HVFHV en 2025 & 4 : \code{PULocationID}, \code{DOLocationID}, \code{congestion\_surcharge}, \code{cbd\_congestion\_fee} \\ \filet
+Même nom, casse différente & \code{Airport\_fee} (Yellow) et \code{airport\_fee} (HVFHV) \\ \filet
+Même information, noms différents & Par exemple \code{trip\_distance} et \code{trip\_miles}, \code{tolls\_amount} et \code{tolls} \\ \filet
+Seulement dans Yellow & \code{total\_amount}, \code{payment\_type}, \code{passenger\_count} \\ \filet
+Seulement dans HVFHV & \code{trip\_time}, \code{request\_datetime}, \code{driver\_pay} \\
+\bottomrule
+\end{tableau}
+
+\Needspace{9\baselineskip}
+\textbf{Un schéma identique peut cacher des données différentes.} Les codes de paiement de Yellow ne changent pas, mais leur répartition change :
+
+\begin{tableau}{L{0.554}R{0.202}R{0.202}}
+\toprule
+\textbf{Code de paiement (Yellow)} & \textbf{Mars 2024} & \textbf{Mars 2025} \\
+\midrule
+0 : Flex Fare, course réservée par une application & 11,90~\% & \textbf{22,11~\%} \\ \filet
+1 : Carte & 72,49~\% & 65,24~\% \\ \filet
+2 : Espèces & 13,33~\% & 9,79~\% \\ \filet
+3 et 4 : Gratuit, litige & 2,28~\% & 2,86~\% \\
+\bottomrule
+\end{tableau}
+
+\Needspace{11\baselineskip}
+\subsection{Valeurs manquantes}\label{B2}
+
+\begin{tableau}{L{0.373}R{0.126}R{0.126}R{0.145}R{0.145}}
+\toprule
+\textbf{Colonne clé} & \textbf{Yellow 2024} & \textbf{Yellow 2025} & \textbf{HVFHV 2024} & \textbf{HVFHV 2025} \\
+\midrule
+Dates, zones, distance, prix & 0~\% & 0~\% & 0~\% & 0~\% \\ \filet
+Demande, paie du chauffeur & N/A & N/A & 0~\% & 0~\% \\ \filet
+\code{passenger\_count}, \code{RatecodeID}, \code{store\_and\_fwd\_flag} & 11,90~\% & 22,11~\% & N/A & N/A \\ \filet
+Taxe de congestion, frais d'aéroport & 11,90~\% & 22,11~\% & 0~\% & 0~\% \\ \filet
+\code{originating\_base\_num} & N/A & N/A & 26,51~\% & 29,08~\% \\ \filet
+\code{on\_scene\_datetime} & N/A & N/A & 26,51~\% & 4,52~\% \\
+\bottomrule
+\end{tableau}
+
+N/A : la colonne n'existe pas. Les vides ont une cause précise. Chez Yellow, ils sont \textbf{toujours} sur les courses Flex Fare (426\,190 puis 916\,663), et jamais ailleurs. Chez HVFHV, presque tous viennent de Lyft. Les remplacer par une moyenne serait donc une erreur.
+
+\Needspace{10\baselineskip}
+\subsection{Doublons}\label{B3}
+
+Sans identifiant fourni, nous utilisons quatre définitions.
+
+\begin{tableau}{L{0.438}R{0.145}R{0.145}R{0.209}}
+\toprule
+\textbf{Définition} & \textbf{Yellow 2024} & \textbf{Yellow 2025} & \textbf{HVFHV 2024 et 2025} \\
+\midrule
+\textbf{Exact} : toutes les colonnes identiques & 0 & 0 & 0 \\ \filet
+\textbf{Potentiel} : mêmes heures, zones, distance et prix de base & 133 (0,004~\%) & 380 (0,009~\%) & 0 \\ \filet
+\textbf{Paire d'annulation stricte} : tout est identique, totaux opposés & 38\,391 (1,07~\%) & 60\,463 (1,46~\%) & N/A \\ \filet
+\textbf{Ligne négative} : total inférieur à 0 & 44\,311 (1,24~\%) & 68\,686 (1,66~\%) & N/A \\
+\bottomrule
+\end{tableau}
+
+Les doublons potentiels ont des totaux différents : ce ne sont pas de vrais doublons.
+
+\og Annulation\fg{} est notre interprétation, car le dictionnaire n'explique pas les lignes négatives. Presque toutes (112\,964 sur 112\,997) ont pourtant une ligne positive avec le même fournisseur, les mêmes heures, la même zone de départ et la même distance. Pour 14\,110 d'entre elles, la zone d'arrivée ou le montant change : une comparaison stricte les manque.
+
+\textbf{Un piège évité.} Faut-il retirer aussi une course annulée quand une autre course part à la même seconde, de la même zone, avec le même fournisseur ? En 2025, 2\,880 courses annulées ont une telle voisine. Mais en décalant l'heure d'une seconde, nous en trouvons 2\,873 et 2\,896 : ce lien est du hasard, ce sont d'autres taxis. Nous gardons donc la course annulée, sans son prix.
+
+\Needspace{14\baselineskip}
+\subsection{Courses aberrantes}\label{B4}
+
+\begin{tableau}{L{0.355}R{0.130}R{0.130}R{0.150}R{0.150}}
+\toprule
+\textbf{Motif} & \textbf{Yellow 2024} & \textbf{Yellow 2025} & \textbf{HVFHV 2024} & \textbf{HVFHV 2025} \\
+\midrule
+Durée nulle ou négative & 1\,128 & 22\,280 & 2 & 4 \\ \filet
+Durée de plus de 6~h & 1\,927 & 1\,373 & 46 & 19 \\ \filet
+Distance nulle mais course payée & 82\,807 & 86\,204 & 2\,954 & 2\,183 \\ \filet
+Distance de plus de 100~miles & 122 & 214 & 1\,404 & 1\,531 \\ \filet
+Vitesse de plus de 80~mph (129~km/h) & 1\,241 & 1\,050 & 22 & 13 \\ \filet
+Départ hors du mois & 23 & 33 & 0 & 0 \\ \filet
+Prix de base négatif & 58\,464 & 208\,724 & 1\,080 & 382 \\ \filet
+Prix de base de plus de 1\,000~\$ & 0 & 5 & 7 & 16 \\ \filet
+\textbf{Courses avec au moins une anomalie} & \textbf{4,04~\%} & \textbf{7,69~\%} & \textbf{0,03~\%} & \textbf{0,02~\%} \\
+\bottomrule
+\end{tableau}
+
+\textbf{Seuils.} 99,9~\% des courses ont une vitesse moyenne inférieure à 49~mph. Passer de 80 à 100~mph change peu le résultat (1\,050 contre 961 en 2025), alors que 60~mph signalerait aussi de vraies courses rapides. De même, 99,9~\% des courses Yellow durent moins de 105 minutes et font moins de 29~miles : les seuils de 6 heures et 100~miles sont donc très larges.
+
+\textbf{Origine.} En 2025, 21\,481 des 22\,280 durées nulles viennent d'un seul fournisseur, Helix, dont toutes les courses ont une durée de zéro.
+
+\Needspace{8\baselineskip}
+\subsection{Zones inconnues}\label{B5}
+
+Aucune course ne référence une zone absente de la table : l'intégrité technique est de 100~\%. Mais la zone 264 veut dire \og inconnue\fg{} et la zone 265 \og hors de New York\fg{}.
+
+\begin{tableau}{L{0.247}R{0.162}R{0.162}R{0.172}R{0.172}}
+\toprule
+ & \textbf{Yellow 2024} & \textbf{Yellow 2025} & \textbf{HVFHV 2024} & \textbf{HVFHV 2025} \\
+\midrule
+Courses avec 264 ou 265 & 35\,374 (0,99~\%) & 28\,415 (0,69~\%) & 833\,493 (3,92~\%) & 908\,216 (4,42~\%) \\
+\bottomrule
+\end{tableau}
+
+\subsection{Horodatages}\label{B6}
+
+Les quatre fichiers utilisent le type \code{TIMESTAMP}, sans fuseau. Les données montrent l'heure locale de New York : le jour du passage à l'heure d'été, Yellow n'a aucun départ entre 2~h et 3~h. Les deux sources sont donc comparables par heure.
+
+Ce jour-là, \og arrivée moins départ\fg{} donne \textbf{60 minutes de trop} aux courses qui traversent le changement : 1\,091 courses Yellow en 2024 et 1\,383 en 2025. Chez HVFHV, \code{trip\_time} donne la bonne durée (23,0~min au lieu de 83,0 en 2025).
+
+\Needspace{11\baselineskip}
+\subsection{Classement des problèmes}\label{B7}
+
+\begin{tableau}{L{0.384}L{0.276}L{0.297}}
+\toprule
+\textbf{Observés et mesurés} & \textbf{Risques non vérifiés} & \textbf{Cherchés, non trouvés} \\
+\midrule
+Vides des Flex Fare : 22,11~\% en 2025 & Pourboires en espèces, non enregistrés & Doublons exacts \\ \filet
+Annulations : 68\,686~lignes négatives en 2025 & Nombre de passagers mal saisi & Distances négatives \\ \filet
+Distances nulles mais payées : 86\,204 en 2025 & Courses absentes des fichiers & Zones absentes de la table \\ \filet
+Attentes nulles, négatives ou de plus d'une heure : 221\,287 en 2025 & Sens exact des lignes négatives & Vides dans les dates, zones, distances et prix \\ \filet
+Prix de base ou paie nuls ou négatifs : 68\,569 en 2025 & Raison des vides des Flex Fare & Types différents entre les années \\ \filet
+Heure d'été : 60 minutes de trop &  &  \\
+\bottomrule
+\end{tableau}
+
+\Needspace{17\baselineskip}
+\subsection{Impact sur les questions}\label{B8}
+
+La première ligne donne le résultat brut. Les suivantes donnent l'écart quand on exclut un seul problème. Q1 : évolution des taxis dans la zone du péage. Q2 : part des taxis à JFK. Q3 : part non versée chez Uber. Q4 : attente moyenne. Q5 : écart de prix. Q6 : distance moyenne en taxi.
+
+\begin{tableau}{L{0.238}R{0.098}R{0.096}R{0.097}R{0.125}R{0.087}R{0.131}}
+\toprule
+\textbf{Problème exclu} & \textbf{Q1 taxis} & \textbf{Q2 JFK} & \textbf{Q3 Uber} & \textbf{Q4 attente} & \textbf{Q5 prix} & \textbf{Q6 distance} \\
+\midrule
+\textbf{Résultat brut} & +12,73~\% & 30,61~\% & 28,11~\% & 4,70~min & 10,61~\$ & 10,59~km \\ \filet
+Annulations & −0,49~pt & −1,37~pt & 0,00 & 0,00 & \textbf{−0,69} & +0,08 \\ \filet
+Durée ≤ 0 ou > 6~h & \textbf{−0,55~pt} & −0,08~pt & 0,00 & 0,00 & 0,00 & +0,03 \\ \filet
+Distance 0 ou > 100~miles & +0,02~pt & −0,47~pt & 0,00 & 0,00 & +0,08 & \textbf{−5,22} \\ \filet
+Zone 264 ou 265 & +0,11~pt & \textbf{+4,03~pt} & \textbf{+0,28~pt} & −0,05 & 0,00 & −0,09 \\ \filet
+Prix payé ≤ 0 & −0,50~pt & −1,37~pt & 0,00 & 0,00 & −0,60 & +0,08 \\ \filet
+Attente ≤ 0 ou > 1~h & 0,00 & +0,03~pt & +0,01~pt & \textbf{+0,12} & −0,02 & 0,00 \\ \filet
+Prix de base ou paie ≤ 0 & 0,00 & +0,10~pt & −0,01~pt & 0,00 & +0,12 & 0,00 \\
+\bottomrule
+\end{tableau}
+
+\og pt\fg{} : point de pourcentage. En gras : l'effet le plus fort pour chaque question. Le départ hors de mars n'a aucun effet visible.
+
+\textbf{Conclusion.} Chaque problème touche surtout une question. Les distances fausses doublent la moyenne de Q6, mais ne changent rien à Q3. Supprimer partout les courses anormales ferait perdre 147\,328 courses de taxi en 2025, en plus des lignes négatives. Nous excluons donc une course seulement là où elle fausse la réponse.
