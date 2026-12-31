@@ -130,4 +130,4 @@ L'IA propose cinq faux liens avec la règle stricte.
 | Claude Code | Recherche dans les données, mesures et contrôles | Scripts et résultats fournis dans le dépôt |
 | Claude Code | Rédaction et mise en page du rapport, graphiques et schémas | Chiffres comparés aux fichiers de `outputs/` |
 
-L'étudiant a dirigé le projet : il a choisi la période, les questions et la logique des règles, et il a pris les décisions. Les annotations sont humaines.
+Mohamed Bouazza a dirigé le projet : il a choisi la période, les questions et la logique des règles, et il a pris les décisions. Les annotations sont humaines.
