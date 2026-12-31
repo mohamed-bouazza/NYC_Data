@@ -1,14 +1,14 @@
-# Python-generated files
+# Python
 __pycache__/
 *.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
-
-# Virtual environments
 .venv
+.ipynb_checkpoints/
 
+# Données : téléchargées par scripts/extraire.py, jamais publiées
 data/
+
+# Fichiers produits par dbt
 pipeline/target/
 pipeline/logs/
+pipeline/.user.yml
+logs/

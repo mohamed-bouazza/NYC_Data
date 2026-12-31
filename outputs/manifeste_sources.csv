@@ -1,6 +1,6 @@
-fichier,octets,sha256,url
-yellow_tripdata_2024-03.parquet,60078280,2d4cdc8fb96726cdd3803b13b02d2e61e71d45720aff0ebc693a8bdd1f249823,https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet
-yellow_tripdata_2025-03.parquet,69964745,20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186,https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet
-fhvhv_tripdata_2024-03.parquet,507940560,ff25b93f890f889637963b749d0839ec5a15f075d23ea5297b3312ed9a10d6d9,https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2024-03.parquet
-fhvhv_tripdata_2025-03.parquet,501783767,671399467732b00653307525421bfc6004e6a45be1fadd5e4b8fa3d11da22043,https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2025-03.parquet
-taxi_zone_lookup.csv,12331,1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed,https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
+fichier,octets,sha256,version_en_ligne,date_telechargement,url
+yellow_tripdata_2024-03.parquet,60078280,2d4cdc8fb96726cdd3803b13b02d2e61e71d45720aff0ebc693a8bdd1f249823,2024-05-22,2026-12-28,https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet
+yellow_tripdata_2025-03.parquet,69964745,20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186,2025-05-21,2026-12-28,https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet
+fhvhv_tripdata_2024-03.parquet,507940560,ff25b93f890f889637963b749d0839ec5a15f075d23ea5297b3312ed9a10d6d9,2024-05-22,2026-12-28,https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2024-03.parquet
+fhvhv_tripdata_2025-03.parquet,501783767,671399467732b00653307525421bfc6004e6a45be1fadd5e4b8fa3d11da22043,2025-05-21,2026-12-28,https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2025-03.parquet
+taxi_zone_lookup.csv,12331,1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed,2024-02-22,2026-12-28,https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
