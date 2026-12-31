@@ -1,0 +1,33 @@
+# Deux exemples réels, avec la réponse attendue. dbt les vérifie avant de construire int_courses.
+unit_tests:
+  - name: annulation_avec_autre_zone
+    description: "La ligne négative est écartée même si sa zone d'arrivée est différente (1er mars 2025)"
+    model: int_courses
+    given:
+      - input: ref('stg_yellow')
+        rows:
+          - {source: yellow_2025, ligne_source: 1, annee: 2025, service: Taxi, code_operateur: "2", depart: "2025-03-01 00:03:46", arrivee: "2025-03-01 00:04:50", zone_dep: 263, zone_arr: 263, miles_brut: 0.26, minutes_brut: 1.07, prix_brut: -8.70, total_brut: -8.70, code_paiement: 4}
+          - {source: yellow_2025, ligne_source: 2, annee: 2025, service: Taxi, code_operateur: "2", depart: "2025-03-01 00:03:46", arrivee: "2025-03-01 00:04:50", zone_dep: 263, zone_arr: 75, miles_brut: 0.26, minutes_brut: 1.07, prix_brut: 8.70, total_brut: 8.70, code_paiement: 4}
+      - input: ref('stg_hvfhv')
+        rows: []
+    expect:
+      rows:
+        - {id_course: yellow_2025-1, est_annulee: false, motif_exclusion: "Ligne négative d'une annulation"}
+        - {id_course: yellow_2025-2, est_annulee: true, motif_exclusion: null}
+
+  - name: deux_taxis_a_la_meme_seconde
+    description: "Un autre taxi parti à la même seconde de la même zone n'est pas confondu avec la course annulée (1er mars 2024, JFK)"
+    model: int_courses
+    given:
+      - input: ref('stg_yellow')
+        rows:
+          - {source: yellow_2024, ligne_source: 1, annee: 2024, service: Taxi, code_operateur: "2", depart: "2024-03-01 01:08:05", arrivee: "2024-03-01 01:08:11", zone_dep: 132, zone_arr: 132, miles_brut: 0.02, minutes_brut: 0.1, prix_brut: -7.25, total_brut: -7.25, code_paiement: 2}
+          - {source: yellow_2024, ligne_source: 2, annee: 2024, service: Taxi, code_operateur: "2", depart: "2024-03-01 01:08:05", arrivee: "2024-03-01 01:08:11", zone_dep: 132, zone_arr: 132, miles_brut: 0.02, minutes_brut: 0.1, prix_brut: 7.25, total_brut: 7.25, code_paiement: 2}
+          - {source: yellow_2024, ligne_source: 3, annee: 2024, service: Taxi, code_operateur: "2", depart: "2024-03-01 01:08:05", arrivee: "2024-03-01 01:26:14", zone_dep: 132, zone_arr: 95, miles_brut: 8.14, minutes_brut: 18.15, prix_brut: 46.50, total_brut: 46.50, code_paiement: 1}
+      - input: ref('stg_hvfhv')
+        rows: []
+    expect:
+      rows:
+        - {id_course: yellow_2024-1, est_annulee: false, motif_exclusion: "Ligne négative d'une annulation"}
+        - {id_course: yellow_2024-2, est_annulee: true, motif_exclusion: null}
+        - {id_course: yellow_2024-3, est_annulee: false, motif_exclusion: null}

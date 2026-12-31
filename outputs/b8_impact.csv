@@ -1,6 +1,6 @@
 ,"Q1 évolution taxi, zone du péage (%)",Q2 part taxi à JFK (%),"Q3 part non versée, Uber (%)",Q4 attente moyenne (min),Q4 attente médiane (min),Q5 écart de prix ($),Q6 distance taxi (km)
 Brut,12.7278,30.6126,28.1107,4.6996,4.0333,10.6131,10.5938
-Annulations (ligne négative),12.2756,29.4047,28.1107,4.6996,4.0333,9.9977,10.6629
+Annulations (ligne négative),12.2332,29.2452,28.1107,4.6996,4.0333,9.9228,10.6738
 Durée ≤ 0 ou > 6 h,12.1749,30.5368,28.1104,4.6996,4.0333,10.6177,10.6268
 Distance 0 ou > 100 miles,12.7507,30.1459,28.1089,4.6996,4.0333,10.6941,5.3734
 Zone 264 ou 265,12.8392,34.645,28.3866,4.6544,4.0,10.612,10.5077

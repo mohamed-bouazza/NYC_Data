@@ -15,12 +15,19 @@ WITH taxi AS (
         CAST(NULL AS DOUBLE)    AS prix_base,
         CAST(NULL AS DOUBLE)    AS paie_chauffeur,
         CAST(NULL AS BOOLEAN)   AS wav_demande,
-        total_brut < 0 AND count(*) FILTER (total_brut > 0) OVER meme_course > 0 AS ligne_annulation,
-        total_brut > 0 AND count(*) FILTER (total_brut < 0) OVER meme_course > 0 AS est_annulee
+        -- Même trajet : même fournisseur, mêmes heures, même zone de départ, même distance.
+        -- La zone d'arrivée n'est pas comparée : elle change parfois entre les deux lignes.
+        CASE
+            WHEN total_brut < 0 AND count(*) FILTER (total_brut > 0) OVER meme_trajet > 0
+            THEN 'Ligne négative d''une annulation'
+            WHEN total_brut < 0
+            THEN 'Ligne négative isolée'
+        END AS motif_annulation,
+        total_brut > 0 AND count(*) FILTER (total_brut < 0) OVER meme_montant > 0 AS est_annulee
     FROM {{ ref('stg_yellow') }}
-    WINDOW meme_course AS (
-        PARTITION BY source, depart, arrivee, zone_dep, zone_arr, miles_brut, abs(total_brut)
-    )
+    WINDOW
+        meme_trajet AS (PARTITION BY source, code_operateur, depart, arrivee, zone_dep, miles_brut),
+        meme_montant AS (PARTITION BY source, code_operateur, depart, arrivee, zone_dep, miles_brut, abs(total_brut))
 ),
 
 -- 2. HVFHV : mêmes colonnes, pas d'annulation, pas de mode de paiement
@@ -31,7 +38,7 @@ appli AS (
         NULL AS code_paiement,
         minutes_brut AS minutes,
         demande, prix_base, paie_chauffeur, wav_demande,
-        false AS ligne_annulation,
+        CAST(NULL AS VARCHAR) AS motif_annulation,
         false AS est_annulee
     FROM {{ ref('stg_hvfhv') }}
 ),
@@ -86,7 +93,7 @@ SELECT
         ELSE 'Élevé'
     END AS confiance_geo,
     CASE
-        WHEN ligne_annulation THEN 'Ligne négative d''une annulation'
+        WHEN motif_annulation IS NOT NULL THEN motif_annulation
         WHEN year(depart) <> annee OR month(depart) <> 3 THEN 'Départ hors de mars'
     END AS motif_exclusion
 FROM avec_distance

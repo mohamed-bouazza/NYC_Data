@@ -1,6 +1,6 @@
 service,zone_2024,zone_2025,evolution_zone_pct,evolution_ailleurs_pct,difference_points
 Lyft,1880815,1976186,5.1,6.9,-1.8
-Taxi Flex Fare,332268,605605,82.3,234.1,-151.9
-Taxi hors Flex Fare,2277185,2327098,2.2,0.9,1.3
+Taxi Flex Fare,332265,605597,82.3,234.1,-151.9
+Taxi hors Flex Fare,2273179,2321498,2.1,0.8,1.3
 Uber,5155630,4444600,-13.8,-4.5,-9.2
-Total,9645898,9353489,-3.0,0.2,-3.2
+Total,9641889,9347881,-3.0,0.1,-3.2
