@@ -8,10 +8,10 @@ Nous comparons notre table matérialisée à l'alternative écartée en D1, la v
 
 | Requête | Matérialisée | Virtuelle | Rapport |
 |---|---:|---:|---:|
-| Volume par service et par année | 0,15 s | 7,23 s | 47 fois |
-| Part des taxis par heure | 0,15 s | 11,58 s | 76 fois |
-| Prix médian par service | 1,18 s | 17,53 s | 15 fois |
-| Dix liaisons les plus fréquentes | 0,34 s | 7,62 s | 22 fois |
+| Volume par service et par année | 0,15 s | 5,68 s | 39 fois |
+| Part des taxis par heure | 0,15 s | 10,80 s | 72 fois |
+| Prix médian par service | 1,31 s | 19,58 s | 15 fois |
+| Dix liaisons les plus fréquentes | 0,33 s | 6,60 s | 20 fois |
 
 Durées médianes, après une première lecture, sur une machine Linux de 2 cœurs et 7 Go de mémoire. Script : `scripts/comparer_virtuel.py`.
 
@@ -22,7 +22,7 @@ Durées médianes, après une première lecture, sur une machine Linux de 2 cœu
 | **Espace disque** | 6,7 Go, en plus de 1,1 Go de fichiers bruts | Presque rien |
 | **Complexité** | Relancer `dbt build` après un changement | Toujours à jour |
 
-**Conclusion.** La qualité est la même. Nous échangeons de l'espace disque contre des réponses 15 à 76 fois plus rapides. La virtualisation resterait intéressante pour quelques requêtes isolées.
+**Conclusion.** La qualité est la même. Nous échangeons de l'espace disque contre des réponses 15 à 72 fois plus rapides. La virtualisation resterait intéressante pour quelques requêtes isolées.
 
 **Limite.** La toute première lecture après l'ouverture de la base est plus lente dans les deux cas, jusqu'à 18 s pour la version matérialisée.
 
@@ -34,10 +34,10 @@ Les fichiers ne contiennent aucun nom. Mais une personne qui connaît le quartie
 
 | Mesure | Avec la date | Heure de la journée seulement |
 |---|---:|---:|
-| Combinaisons observées | 15 042 069 | 1 027 566 |
-| **Moins de 5 courses** | **12 295 090 (81,7 %)** | **451 909 (44,0 %)** |
-| Courses concernées | 19 929 376 (40,3 %) | 899 310 (1,8 %) |
-| Courses seules dans leur groupe | 7 615 724 (15,4 %) | 199 439 (0,4 %) |
+| Combinaisons observées | 15 040 939 | 1 027 529 |
+| **Moins de 5 courses** | **12 294 772 (81,7 %)** | **451 895 (44,0 %)** |
+| Courses concernées | 19 928 652 (40,3 %) | 899 266 (1,8 %) |
+| Courses seules dans leur groupe | 7 615 597 (15,4 %) | 199 436 (0,4 %) |
 
 La version avec la date mesure le vrai risque, car un proche connaît souvent le jour. **Oui, des trajets peuvent être ré-identifiés avec une information extérieure.**
 

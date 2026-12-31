@@ -6,8 +6,8 @@ Ce projet les réunit dans un seul jeu de données fiable. Il porte sur **mars 2
 
 **Trois résultats à retenir**
 
-- Le pipeline garde 99,80 % des courses, passe 23 tests et donne la même table à chaque exécution, sous Windows et sous Linux.
-- Le nombre de courses par jour diffère de 0,31 % au maximum des chiffres officiels de la TLC (*Taxi and Limousine Commission*).
+- Le pipeline garde 99,77 % des lignes, passe 25 tests et donne la même table à chaque exécution.
+- Le nombre de courses par jour diffère de 0,51 % au maximum des chiffres officiels de la TLC (*Taxi and Limousine Commission*).
 - Après le début du péage, Uber recule de 13,8 % dans la zone concernée, contre 4,5 % dans le reste de la ville.
 
 Le code, les données agrégées et les notebooks sont dans le dépôt [github.com/mohamed-bouazza/NYC_Data](https://github.com/mohamed-bouazza/NYC_Data).
@@ -108,15 +108,20 @@ N/A : la colonne n'existe pas. Les vides ont une cause précise. Chez Yellow, il
 
 ## B3. Doublons
 
-Sans identifiant fourni, nous utilisons trois définitions.
+Sans identifiant fourni, nous utilisons quatre définitions.
 
 | Définition | Yellow 2024 | Yellow 2025 | HVFHV 2024 et 2025 |
 |---|---:|---:|---:|
 | **Exact** : toutes les colonnes identiques | 0 | 0 | 0 |
 | **Potentiel** : mêmes heures, zones, distance et prix de base | 133 (0,004 %) | 380 (0,009 %) | 0 |
-| **Paire d'annulation** : même course, totaux opposés | 38 391 (1,07 %) | 60 463 (1,46 %) | N/A |
+| **Paire d'annulation stricte** : tout est identique, totaux opposés | 38 391 (1,07 %) | 60 463 (1,46 %) | N/A |
+| **Ligne négative** : total inférieur à 0 | 44 311 (1,24 %) | 68 686 (1,66 %) | N/A |
 
-Les doublons potentiels ont des totaux différents : ce ne sont pas de vrais doublons. « Annulation » est notre interprétation, car le dictionnaire n'explique pas ces lignes négatives.
+Les doublons potentiels ont des totaux différents : ce ne sont pas de vrais doublons.
+
+« Annulation » est notre interprétation, car le dictionnaire n'explique pas les lignes négatives. Presque toutes (112 964 sur 112 997) ont pourtant une ligne positive avec le même fournisseur, les mêmes heures, la même zone de départ et la même distance. Pour 14 110 d'entre elles, la zone d'arrivée ou le montant change : une comparaison stricte les manque.
+
+**Un piège évité.** Faut-il retirer aussi une course annulée quand une autre course part à la même seconde, de la même zone, avec le même fournisseur ? En 2025, 2 880 courses annulées ont une telle voisine. Mais en décalant l'heure d'une seconde, nous en trouvons 2 873 et 2 896 : ce lien est du hasard, ce sont d'autres taxis. Nous gardons donc la course annulée, sans son prix.
 
 ## B4. Courses aberrantes
 
@@ -155,7 +160,7 @@ Ce jour-là, « arrivée moins départ » donne **60 minutes de trop** aux cours
 | Observés et mesurés | Risques non vérifiés | Cherchés, non trouvés |
 |---|---|---|
 | Vides des Flex Fare : 22,11 % en 2025 | Pourboires en espèces, non enregistrés | Doublons exacts |
-| Annulations : 60 463 paires en 2025 | Nombre de passagers mal saisi | Distances négatives |
+| Annulations : 68 686 lignes négatives en 2025 | Nombre de passagers mal saisi | Distances négatives |
 | Distances nulles mais payées : 86 204 en 2025 | Courses absentes des fichiers | Zones absentes de la table |
 | Attentes nulles, négatives ou de plus d'une heure : 221 287 en 2025 | Sens exact des lignes négatives | Vides dans les dates, zones, distances et prix |
 | Prix de base ou paie nuls ou négatifs : 68 569 en 2025 | Raison des vides des Flex Fare | Types différents entre les années |
@@ -168,7 +173,7 @@ La première ligne donne le résultat brut. Les suivantes donnent l'écart quand
 | Problème exclu | Q1 taxis | Q2 JFK | Q3 Uber | Q4 attente | Q5 prix | Q6 distance |
 |---|---:|---:|---:|---:|---:|---:|
 | **Résultat brut** | +12,73 % | 30,61 % | 28,11 % | 4,70 min | 10,61 $ | 10,59 km |
-| Annulations | −0,45 pt | −1,21 pt | 0,00 | 0,00 | **−0,62** | +0,07 |
+| Annulations | −0,49 pt | −1,37 pt | 0,00 | 0,00 | **−0,69** | +0,08 |
 | Durée ≤ 0 ou > 6 h | **−0,55 pt** | −0,08 pt | 0,00 | 0,00 | 0,00 | +0,03 |
 | Distance 0 ou > 100 miles | +0,02 pt | −0,47 pt | 0,00 | 0,00 | +0,08 | **−5,22** |
 | Zone 264 ou 265 | +0,11 pt | **+4,03 pt** | **+0,28 pt** | −0,05 | 0,00 | −0,09 |
@@ -178,7 +183,7 @@ La première ligne donne le résultat brut. Les suivantes donnent l'écart quand
 
 « pt » : point de pourcentage. En gras : l'effet le plus fort pour chaque question. Le départ hors de mars n'a aucun effet visible.
 
-**Conclusion.** Chaque problème touche surtout une question. Les distances fausses doublent la moyenne de Q6, mais ne changent rien à Q3. Supprimer partout les courses anormales ferait perdre 216 014 vraies courses de taxi en 2025. Nous excluons donc une course seulement là où elle fausse la réponse.
+**Conclusion.** Chaque problème touche surtout une question. Les distances fausses doublent la moyenne de Q6, mais ne changent rien à Q3. Supprimer partout les courses anormales ferait perdre 147 328 courses de taxi en 2025, en plus des lignes négatives. Nous excluons donc une course seulement là où elle fausse la réponse.
 
 # C. Concevoir la stratégie d'intégration
 
@@ -235,15 +240,15 @@ Quand il y a deux nombres, le premier correspond à 2024 et le second à 2025.
 
 | Problème | Règle | Justification | Effet | Contrôle |
 |---|---|---|---|---|
-| Annulations | Écarter la ligne négative, garder la positive sans son prix | Le trajet est compté une fois | 38 391 et 60 463 lignes | 0 ligne négative appariée |
+| Annulations | Écarter la ligne négative, même si la zone d'arrivée change. Garder la positive, sans son prix si le montant est opposé | Le trajet est compté une fois | 44 311 et 68 686 lignes | 0 ligne négative, 2 tests sur des cas réels |
 | Départ hors de mars | Écarter | Hors période | 23 et 33 lignes | 100 % en mars |
-| Durée ≤ 0 ou > 6 h | Durée vide | Seule la durée est fausse | Yellow 3 043 et 23 643 | Entre 0 et 360 min |
-| Heure d'été | Yellow : retirer 60 min | L'horloge a sauté | 1 084 et 1 376 courses | Durée positive |
-| Distance ≤ 0 ou vitesse > 80 mph | Distance vide | Une longue distance peut être vraie | Yellow 84 954 et 100 326 | Vitesse ≤ 129 km/h |
-| Prix ≤ 0, > 1 000 $ ou annulé | Prix non valide | Aucun prix n'est inventé | Yellow 44 762 et 69 296, HVFHV 1 028 et 59 791 | Entre 0 et 1 000 $ |
+| Durée ≤ 0 ou > 6 h | Durée vide | Seule la durée est fausse | Yellow 3 042 et 23 643 | Entre 0 et 360 min |
+| Heure d'été | Yellow : retirer 60 min | L'horloge a sauté | 1 084 et 1 375 courses | Durée positive |
+| Distance ≤ 0 ou vitesse > 80 mph | Distance vide | Une longue distance peut être vraie | Yellow 84 581 et 99 795 | Vitesse ≤ 129 km/h |
+| Prix ≤ 0, > 1 000 $ ou annulé | Prix non valide | Aucun prix n'est inventé | Yellow 44 158 et 68 504, HVFHV 1 028 et 59 791 | Entre 0 et 1 000 $ |
 | Attente ≤ 0 ou > 1 h | Attente vide | Départ avant la demande, ou réservation à l'avance | 181 837 et 221 287 | Entre 0 et 60 min |
 | Prix de base ou paie ≤ 0 | Exclure de Q3 | Le rapport n'a pas de sens | 5 779 et 68 569 | > 0 dans Q3 |
-| Flex Fare | Garder et marquer, exclure de Q5 | Prix fixé hors compteur | 426 190 et 916 663 | 0 dans Q5 |
+| Flex Fare | Garder et marquer, exclure de Q5 | Prix fixé hors compteur | 426 183 et 916 649 | 0 dans Q5 |
 | Champs vides | Laisser vides | Une moyenne serait fausse | 0 valeur inventée | Taux inchangé |
 
 ## C5. Variables dérivées
@@ -295,7 +300,7 @@ Nous choisissons le **batch mensuel**. La TLC publie un fichier par mois, avec e
 - **Staging.** Trois vues donnent les mêmes noms de colonnes aux deux sources, sans copier les données.
 - **Intermediate.** `int_courses` réunit les courses et applique les règles de C4. Les lignes écartées vont dans `quarantaine`, avec leur motif.
 - **Marts.** Le modèle en étoile sert à toutes les réponses.
-- **Contrôle.** 23 tests vérifient les clés, les relations et les règles métier.
+- **Contrôle.** 23 tests vérifient les tables : clés, relations et règles métier. 2 tests vérifient la règle des annulations sur des exemples réels.
 
 ## D4. Grille de compromis
 
@@ -303,7 +308,7 @@ Nous choisissons le **batch mensuel**. La TLC publie un fichier par mois, avec e
 |---|---|---|
 | **Coût** | Outils gratuits, un seul ordinateur | Fort |
 | **Complexité** | SQL et une commande principale, `dbt build` | Fort |
-| **Performance** | 0,15 à 1,18 s par requête testée (G1) | Fort |
+| **Performance** | 0,15 à 1,31 s par requête testée (G1) | Fort |
 | **Évolutivité** | Limitée au disque et à la mémoire d'un poste | Limite acceptée |
 | **Fraîcheur** | Mensuelle, comme la source | Suffisante |
 | **Maintenabilité** | Une étape par fichier, tests, code dans Git | Fort |
@@ -329,11 +334,11 @@ Le pipeline s'exécute de bout en bout en suivant seulement le README. Pour comp
 
 | Exécution | Durée | Étapes | Lignes | Signature |
 |---|---:|---:|---:|---|
-| 1. Windows, 31/12/2026, 2 h 17 | 78,72 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
-| 2. Windows, 31/12/2026, 13 h 39 | 50,33 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
-| 3. Linux, depuis un clone neuf du dépôt | 59,60 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
+| 1. Projet d'origine | 68,79 s | 34 sur 34 | 49 432 499 | 14597001106171797340 |
+| 2. Clone neuf du dépôt | 63,70 s | 34 sur 34 | 49 432 499 | 14597001106171797340 |
+| 3. Clone neuf, deuxième fois | 70,58 s | 34 sur 34 | 49 432 499 | 14597001106171797340 |
 
-Les trois tables sont identiques. Le test depuis un clone neuf a révélé un défaut : le dossier de la base n'était pas créé. Il est corrigé dans `extraire.py`. Les fichiers de réponses et les propositions de l'IA sont aussi les mêmes sous Windows et sous Linux.
+Ces exécutions du 31/12/2026 sont faites sous Linux, et les trois tables sont identiques. La version précédente du pipeline, lancée aussi sous Windows (50 et 79 s), donnait la même signature sur les deux systèmes. Le test depuis un clone neuf a révélé un défaut : le dossier de la base n'était pas créé. Il est corrigé dans `extraire.py`. Les fichiers de réponses du clone sont aussi identiques.
 
 ## E2. Écart entre l'architecture et le prototype
 
@@ -342,8 +347,8 @@ Aucun composant n'est simulé.
 | Composant | État | Explication |
 |---|---|---|
 | Extraction, stockage brut, staging, nettoyage, étoile | Implémenté | Sur la totalité des fichiers réels |
-| Quarantaine | Implémenté | 98 910 lignes avec leur motif |
-| Contrôle qualité | Implémenté | 23 tests dbt |
+| Quarantaine | Implémenté | 113 053 lignes avec leur motif |
+| Contrôle qualité | Implémenté | 25 tests dbt |
 | Blocage si un test final échoue | Partiel | dbt signale l'échec, mais la table est déjà créée |
 | Mise à disposition | Partiel | Notebooks et fichiers CSV, sans tableau de bord |
 | Catalogue | Partiel | Descriptions dans dbt, site non publié |
@@ -354,22 +359,23 @@ Aucun composant n'est simulé.
 | Étape | Lignes |
 |---|---:|
 | Fichiers bruts | 49 545 552 |
-| Écartées : ligne négative d'une annulation | 98 854 |
+| Écartées : ligne négative d'une annulation | 112 964 |
+| Écartées : ligne négative isolée | 33 |
 | Écartées : départ hors de mars | 56 |
-| **Table finale** | **49 446 642 (99,80 %)** |
+| **Table finale** | **49 432 499 (99,77 %)** |
 
-Les valeurs effacées dans les courses gardées sont détaillées en C4 : durées, distances, prix et attentes. En plus, 2 460 durées de Yellow sont corrigées du changement d'heure.
+Les valeurs effacées dans les courses gardées sont détaillées en C4 : durées, distances, prix et attentes. En plus, 2 459 durées de Yellow sont corrigées du changement d'heure.
 
 ## E4. Qualité avant et après
 
-**Définitions.** *Complétude* : part des courses dont la durée, la distance et le prix sont renseignés et non écartés. *Unicité* : part des courses sans paire d'annulation ni identifiant répété. *Validité* : part des courses sans durée, distance ou date impossible. *Cohérence tarifaire* : part des courses avec un prix hors pourboire entre 0 et 1 000 $ et non annulé, recalculé avec la formule de C2 pour chaque service. *Intégrité référentielle* : part des zones présentes dans la table.
+**Définitions.** *Complétude* : part des courses dont la durée, la distance et le prix sont renseignés et non écartés. *Unicité* : part des lignes sans annulation ni identifiant répété. *Validité* : part des courses sans durée, distance ou date impossible. *Cohérence tarifaire* : part des courses avec un prix hors pourboire entre 0 et 1 000 $ et non annulé, recalculé avec la formule de C2 pour chaque service. *Intégrité référentielle* : part des zones présentes dans la table.
 
 | Métrique (avant → après) | Yellow 2024 | Yellow 2025 | HVFHV 2024 | HVFHV 2025 |
 |---|---:|---:|---:|---:|
-| Complétude | 100 → 96,40 % | 100 → 95,42 % | 100 → 99,98 % | 100 → 99,70 % |
-| Unicité | 97,86 → **100 %** | 97,08 → **100 %** | 100 → 100 % | 100 → 100 % |
+| Complétude | 100 → 96,42 % | 100 → 95,44 % | 100 → 99,98 % | 100 → 99,70 % |
+| Unicité | 97,54 → **100 %** | 96,71 → **100 %** | 100 → 100 % | 100 → 100 % |
 | Validité | 97,47 → **100 %** | 96,92 → **100 %** | 99,99 → **100 %** | 99,99 → **100 %** |
-| Cohérence tarifaire | 97,68 → 98,74 % | 96,87 → 98,30 % | 100 → 100 % | 99,71 → 99,71 % |
+| Cohérence tarifaire | 97,53 → 98,75 % | 96,69 → 98,32 % | 100 → 100 % | 99,71 → 99,71 % |
 | Intégrité référentielle | 100 → 100 % | 100 → 100 % | 100 → 100 % | 100 → 100 % |
 
 Après le pipeline, une valeur impossible devient vide. La validité atteint donc 100 %, mais la complétude baisse un peu. C'est un choix : **nous préférons une valeur absente à une valeur fausse.**
@@ -384,16 +390,16 @@ Après le pipeline, une valeur impossible devient vide. La validité atteint don
 
 L'évolution d'Uber est plus basse de 9,2 points dans la zone que dans le reste de la ville. Pour Lyft, elle est plus basse de 1,8 point. Pour les taxis classiques, elle est plus haute de 1,3 point. Tous services réunis, l'écart est de −3,2 points.
 
-**Un piège évité.** Tous taxis confondus, la hausse dans la zone est de 12,4 %. Mais elle vient surtout des Flex Fare, qui passent de 332 268 à 605 605 courses. Sans eux, elle n'est que de 2,2 %.
+**Un piège évité.** Tous taxis confondus, la hausse dans la zone est de 12,3 %. Mais elle vient surtout des Flex Fare, qui passent de 332 265 à 605 597 courses. Sans eux, elle n'est que de 2,1 %.
 
 **Q2. La présence des taxis, mars 2025.** Part des taxis dans les départs :
 
 | Secteur de départ | Total | Nuit | Pointe du matin | Journée | Pointe du soir | Soirée |
 |---|---:|---:|---:|---:|---:|---:|
-| Reste de Manhattan | 31,7 % | 13,5 % | 27,9 % | 36,3 % | 36,1 % | 29,6 % |
-| Zone du péage | 31,6 % | 27,1 % | 25,4 % | 32,2 % | 34,9 % | 33,2 % |
-| JFK et LaGuardia | 25,2 % | 20,6 % | 24,5 % | 26,1 % | 27,5 % | 23,7 % |
-| Queens, hors aéroports | 2,9 % | 3,7 % | 2,5 % | 2,4 % | 3,0 % | 3,6 % |
+| Zone du péage | 31,6 % | 27,1 % | 25,4 % | 32,1 % | 34,9 % | 33,1 % |
+| Reste de Manhattan | 31,6 % | 13,5 % | 27,9 % | 36,3 % | 36,1 % | 29,6 % |
+| JFK et LaGuardia | 25,1 % | 20,5 % | 24,4 % | 26,0 % | 27,5 % | 23,6 % |
+| Queens, hors aéroports | 2,9 % | 3,6 % | 2,5 % | 2,4 % | 3,0 % | 3,6 % |
 | Brooklyn | 2,5 % | 3,4 % | 2,7 % | 1,9 % | 2,4 % | 2,7 % |
 | Bronx | 1,2 % | 1,4 % | 1,6 % | 1,0 % | 1,0 % | 1,2 % |
 | Staten Island | 0,1 % | 0,2 % | 0,2 % | 0,1 % | 0,1 % | 0,1 % |
@@ -410,11 +416,11 @@ Chez Uber, le prix de base moyen monte de 2,94 $ (25,80 $ à 28,74 $), mais la p
 
 | | Mars 2024 | Mars 2025 |
 |---|---:|---:|
-| Prix moyen en taxi, trajets comparables | 22,16 $ | 22,44 $ |
-| Prix moyen en application, trajets comparables | 28,62 $ | 32,59 $ |
+| Prix moyen en taxi, trajets comparables | 22,16 $ | 22,43 $ |
+| Prix moyen en application, trajets comparables | 28,63 $ | 32,58 $ |
 | **Q5. Écart** | **6,46 $** | **10,15 $** |
 
-En mars 2025, l'application est plus chère dans 99,7 % des 18 962 groupes comparés. **Q6 :** au départ de Manhattan, un trajet fait en moyenne 3,90 km en taxi et 8,31 km en application. Dans le Queens, où se trouvent les deux aéroports, c'est l'inverse : 18,12 km et 10,29 km.
+En mars 2025, l'application est plus chère dans 99,8 % des 18 941 groupes comparés. **Q6 :** au départ de Manhattan, un trajet fait en moyenne 3,90 km en taxi et 8,31 km en application. Dans le Queens, où se trouvent les deux aéroports, c'est l'inverse : 18,13 km et 10,29 km.
 
 **Lecture pour les décisions**
 
@@ -430,18 +436,18 @@ Nous comparons la table finale au rapport mensuel de la TLC [4], avec ses défin
 
 | Indicateur | Année | TLC | Notre résultat | Écart |
 |---|---|---:|---:|---:|
-| Courses par jour, Yellow | 2024 | 114 353 | 114 329 | −0,02 % |
-| | 2025 | 132 177 | 131 766 | −0,31 % |
+| Courses par jour, Yellow | 2024 | 114 353 | 114 139 | −0,19 % |
+| | 2025 | 132 177 | 131 501 | −0,51 % |
 | Courses par jour, HVFHV | 2024 | 686 479 | 686 477 | 0,00 % |
 | | 2025 | 662 479 | 662 480 | 0,00 % |
-| Recette par jour, Yellow | 2024 | 2 731 140 $ | 2 770 643 $ | +1,45 % |
-| | 2025 | 3 092 309 $ | 3 135 338 $ | +1,39 % |
+| Recette par jour, Yellow | 2024 | 2 731 140 $ | 2 766 322 $ | +1,29 % |
+| | 2025 | 3 092 309 $ | 3 129 100 $ | +1,19 % |
 | Durée moyenne, Yellow | 2024 | 15,6 min | 16,0 min | +0,4 min |
-| | 2025 | 15,3 min | 15,6 min | +0,3 min |
+| | 2025 | 15,3 min | 15,7 min | +0,4 min |
 | Paiement par carte et Flex Fare, Yellow, fichiers bruts | 2024 | 84 % | 84,4 % | +0,4 pt |
 | | 2025 | 87 % | 87,3 % | +0,3 pt |
 
-**Le nettoyage rapproche nos chiffres de ceux de la TLC.** Avec les fichiers bruts, Yellow dépasse le chiffre officiel de 1,06 % en 2024 et de 1,17 % en 2025. Écarter les lignes négatives des annulations ramène l'écart à 0,02 % et 0,31 %. C'est une confirmation indépendante de notre règle.
+**Le nettoyage réduit l'écart et change son sens.** Avec les fichiers bruts, Yellow dépasse le chiffre officiel de 1,06 % en 2024 et de 1,17 % en 2025. Sans les lignes négatives, il est inférieur de 0,19 % et 0,51 %. Une règle moins complète, qui garde les annulations dont la zone d'arrivée est différente, serait plus proche (−0,02 % et −0,31 %), mais elle compterait deux fois la même course. La TLC n'explique pas comment elle compte ces lignes : cette comparaison contrôle l'ordre de grandeur, elle ne prouve pas notre règle.
 
 **Ce que l'on apprend sur le paiement.** La TLC divise les courses payées par carte par toutes les courses. Avec la carte seule, nous trouvons 72,5 % et 65,2 %, loin de 84 % et 87 %. En ajoutant les Flex Fare, nous retrouvons ses chiffres. Elle semble donc les compter comme payées par carte.
 
@@ -474,7 +480,7 @@ Nous comparons la table finale au rapport mensuel de la TLC [4], avec ses défin
 
 Les 500 paires possibles sont annotées, donc sans tirage. Deux personnes les ont jugées séparément, avant de voir les réponses de l'IA. Elles sont d'accord sur 498 paires : **kappa de Cohen = 0,90**.
 
-Les deux désaccords sont les pourboires et les frais d'aéroport. La règle finale est stricte : deux colonnes sont reliées si leur **définition est la même**. La réponse est donc « non » aux deux, et les données le confirment. En mars 2025, un pourboire est enregistré dans 93,7 % des courses en taxi payées par carte, et dans 0,05 % de celles payées en espèces. Pour une arrivée à JFK ou LaGuardia, les frais sont présents dans 0,8 % des courses en taxi et 97,6 % en application. Cette règle a aussi fait retirer `fare_amount` avec `base_passenger_fare`, reliés au départ par les deux annotateurs. Le corrigé strict contient **8 liens**, et le corrigé large 11.
+Les deux désaccords sont les pourboires et les frais d'aéroport. La règle finale est stricte : deux colonnes sont reliées si leur **définition est la même**. La réponse est donc « non » aux deux, et les données le confirment. En mars 2025, un pourboire est enregistré dans 93,7 % des courses en taxi payées par carte, et dans 0,05 % de celles payées en espèces. Pour une arrivée à JFK ou LaGuardia, les frais sont présents dans 0,8 % des courses en taxi et 97,6 % en application. Cette règle a aussi fait retirer `fare_amount` avec `base_passenger_fare`, reliés au départ par les deux annotateurs. Ce retrait a été proposé après un premier essai de l'IA et il l'avantage : nous donnons donc aussi le score du corrigé large. Enfin, la table C2 était connue avant l'annotation. Le corrigé strict contient **8 liens**, et le corrigé large 11.
 
 ### F4. Performances
 
@@ -514,14 +520,13 @@ Les quatre dernières colonnes Yellow n'ont pas d'équivalent : le choix mutuel 
 
 ### F7. Déclaration d'usage de l'IA générative
 
-| Outil | Tâche | Vérification effectuée |
+| Outil | Usage | Vérification effectuée |
 |---|---|---|
-| Claude (Anthropic, Claude Opus 5.6) | Code proposé : SQL, tests dbt, scripts, notebooks | Pipeline, notebook de réponses et partie IA exécutés par l'étudiant. Résultats comparés sur deux machines |
-| Claude | Descriptions des 45 colonnes, d'après les dictionnaires de la TLC | Relues par l'étudiant |
-| Claude | Mesures de G1, G2, G3 et E6, test depuis un clone neuf | Scripts fournis dans le dépôt |
-| Claude | Rédaction et mise en page du rapport, schémas | Chiffres comparés aux fichiers de `outputs/` |
+| Claude Code (Claude Opus 5.6) | Écriture du code : SQL, tests, scripts, notebooks. Descriptions des 45 colonnes (F2) | 25 tests, exécutions répétées avec la même signature, descriptions relues |
+| Claude Code | Recherche dans les données, mesures et contrôles | Scripts et résultats fournis dans le dépôt |
+| Claude Code | Rédaction et mise en page du rapport, graphiques et schémas | Chiffres comparés aux fichiers de `outputs/` |
 
-L'étudiant a dirigé le projet et pris les décisions. Les annotations et la règle finale viennent d'humains. **Transparence :** Claude a signalé que `fare_amount` ne respectait pas la règle stricte, alors qu'il savait, par un test, que l'IA ratait ce lien. La décision a été prise sans connaître ce résultat. Comme elle avantage l'IA, nous donnons aussi la note large. Enfin, le mapping C2 était connu avant l'annotation.
+L'étudiant a dirigé le projet : il a choisi la période, les questions et la logique des règles, et il a pris les décisions. Les annotations sont humaines.
 
 # G. Discussion, éthique et passage à l'échelle
 
@@ -531,10 +536,10 @@ Nous comparons nos tables à l'alternative écartée en D1 : les mêmes modèles
 
 | Requête | Tables | Vues | Rapport |
 |---|---:|---:|---:|
-| Volume par service et par année | 0,15 s | 7,23 s | 47 fois |
-| Part des taxis par heure | 0,15 s | 11,58 s | 76 fois |
-| Prix médian par service | 1,18 s | 17,53 s | 15 fois |
-| Dix liaisons les plus fréquentes | 0,34 s | 7,62 s | 22 fois |
+| Volume par service et par année | 0,15 s | 5,68 s | 39 fois |
+| Part des taxis par heure | 0,15 s | 10,80 s | 72 fois |
+| Prix médian par service | 1,31 s | 19,58 s | 15 fois |
+| Dix liaisons les plus fréquentes | 0,33 s | 6,60 s | 20 fois |
 
 Durées médianes après une première lecture, sur une machine Linux de 2 cœurs et 7 Go de mémoire (`scripts/comparer_virtuel.py`).
 
@@ -542,7 +547,7 @@ Durées médianes après une première lecture, sur une machine Linux de 2 cœur
 - **Coût :** 6,7 Go de disque en plus, et 50 à 79 secondes de construction. Les vues ne coûtent presque rien.
 - **Complexité :** il faut relancer `dbt build` après un changement, alors que les vues sont toujours à jour.
 
-**Conclusion.** Nous échangeons de l'espace disque contre des réponses 15 à 76 fois plus rapides. Les vues resteraient intéressantes pour quelques requêtes isolées.
+**Conclusion.** Nous échangeons de l'espace disque contre des réponses 15 à 72 fois plus rapides. Les vues resteraient intéressantes pour quelques requêtes isolées.
 
 ## G2. Risque de ré-identification
 
@@ -550,9 +555,9 @@ Les fichiers ne contiennent aucun nom. Mais une personne qui connaît le quartie
 
 | Zone de départ × zone d'arrivée × heure | Avec la date | Heure de la journée seulement |
 |---|---:|---:|
-| Combinaisons observées | 15 042 069 | 1 027 566 |
-| **Combinaisons de moins de 5 courses** | **12 295 090 (81,7 %)** | **451 909 (44,0 %)** |
-| Courses concernées | 19 929 376 (40,3 %) | 899 310 (1,8 %) |
+| Combinaisons observées | 15 040 939 | 1 027 529 |
+| **Combinaisons de moins de 5 courses** | **12 294 772 (81,7 %)** | **451 895 (44,0 %)** |
+| Courses concernées | 19 928 652 (40,3 %) | 899 266 (1,8 %) |
 
 La version avec la date mesure le vrai risque, car un proche connaît souvent le jour. **Oui, des trajets peuvent être ré-identifiés avec une information extérieure.**
 
@@ -592,7 +597,7 @@ La version avec la date mesure le vrai risque, car un proche connaît souvent le
 
 Ce projet montre qu'intégrer deux sources demande plus que renommer des colonnes. Le même mot, « prix » ou « frais d'aéroport », peut cacher des règles différentes. Le travail le plus utile a été de comprendre ce sens, puis de mesurer l'effet de chaque règle.
 
-Le résultat est vérifiable : 23 tests, une signature identique sur deux systèmes, et un écart de 0,31 % au maximum avec les courses par jour publiées par la TLC. Il a aussi changé une réponse. Sans séparer les Flex Fare, nous aurions conclu à tort à une forte hausse des taxis dans la zone du péage.
+Le résultat est vérifiable : 25 tests, une signature identique à chaque exécution, et un écart de 0,51 % au maximum avec les courses par jour publiées par la TLC. Il a aussi changé une réponse. Sans séparer les Flex Fare, nous aurions conclu à tort à une forte hausse des taxis dans la zone du péage.
 
 L'IA a aidé à proposer des liens entre colonnes, mais 5 de ses 13 propositions étaient fausses. Elle est utile pour proposer, pas pour décider.
 
@@ -630,9 +635,28 @@ Le projet a été réalisé en une semaine, celle du 28 décembre 2026.
 | 28/12 | Création du projet, téléchargement des cinq fichiers | Environnement et données brutes |
 | 29/12 | Exploration, cadrage du besoin, mesures de qualité | Parties A et B |
 | 30/12 | Modèle cible, règles, pipeline dbt, premiers tests | Partie C, 30 étapes réussies, correction des 104 prix à 0 $ |
-| 31/12 | Alignement par IA, annotation, nouvelles questions, contrôle avec la TLC, test depuis un clone neuf | Parties D à G, 32 étapes réussies, dépôt publié |
+| 31/12 | Alignement par IA, annotation, nouvelles questions, contrôle avec la TLC, test depuis un clone neuf. Règle des annulations complétée après comparaison avec le projet d'un autre étudiant | Parties D à G, 34 étapes réussies, dépôt publié |
 
 # Annexe 2. Extraits de code
+
+**Règle sur les annulations** (`int_courses.sql`)
+
+```sql
+        -- Même trajet : même fournisseur, mêmes heures, même zone de départ, même distance.
+        -- La zone d'arrivée n'est pas comparée : elle change parfois entre les deux lignes.
+        CASE
+            WHEN total_brut < 0 AND count(*) FILTER (total_brut > 0) OVER meme_trajet > 0
+            THEN 'Ligne négative d''une annulation'
+            WHEN total_brut < 0
+            THEN 'Ligne négative isolée'
+        END AS motif_annulation,
+        total_brut > 0 AND count(*) FILTER (total_brut < 0) OVER meme_montant > 0 AS est_annulee
+    FROM {{ ref('stg_yellow') }}
+    WINDOW
+        meme_trajet AS (PARTITION BY source, code_operateur, depart, arrivee, zone_dep, miles_brut),
+        meme_montant AS (PARTITION BY source, code_operateur, depart, arrivee, zone_dep, miles_brut, abs(total_brut))
+)
+```
 
 **Règles sur la durée et la distance** (`int_courses.sql`)
 
@@ -666,7 +690,7 @@ avec_distance AS (
         ELSE 'Élevé'
     END AS confiance_geo,
     CASE
-        WHEN ligne_annulation THEN 'Ligne négative d''une annulation'
+        WHEN motif_annulation IS NOT NULL THEN motif_annulation
         WHEN year(depart) <> annee OR month(depart) <> 3 THEN 'Départ hors de mars'
     END AS motif_exclusion
 ```
@@ -753,10 +777,10 @@ Résultat :
 | Service | Zone, 2024 | Zone, 2025 | Évolution zone (%) | Évolution ailleurs (%) | Différence (points) |
 |---|---:|---:|---:|---:|---:|
 | Lyft | 1 880 815 | 1 976 186 | 5,1 | 6,9 | −1,8 |
-| Taxi Flex Fare | 332 268 | 605 605 | 82,3 | 234,1 | −151,9 |
-| Taxi hors Flex Fare | 2 277 185 | 2 327 098 | 2,2 | 0,9 | 1,3 |
+| Taxi Flex Fare | 332 265 | 605 597 | 82,3 | 234,1 | −151,9 |
+| Taxi hors Flex Fare | 2 273 179 | 2 321 498 | 2,1 | 0,8 | 1,3 |
 | Uber | 5 155 630 | 4 444 600 | −13,8 | −4,5 | −9,2 |
-| Total | 9 645 898 | 9 353 489 | −3,0 | 0,2 | −3,2 |
+| Total | 9 641 889 | 9 347 881 | −3,0 | 0,1 | −3,2 |
 
 
 **Q2. Part des taxis selon le secteur et le moment**
@@ -788,19 +812,19 @@ SELECT
     round(100 * avg(taxi) FILTER (tranche_horaire = 'Soirée'), 1)          AS soiree
 FROM courses
 GROUP BY secteur
-ORDER BY part_taxi_pct DESC
+ORDER BY part_taxi_pct DESC, courses DESC
 ```
 
 Résultat :
 
 | Secteur | Courses | Part taxi (%) | Nuit | Pointe matin | Journée | Pointe soir | Soirée |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Reste de Manhattan | 3 665 368 | 31,7 | 13,5 | 27,9 | 36,3 | 36,1 | 29,6 |
-| Zone du péage | 7 495 719 | 31,6 | 27,1 | 25,4 | 32,2 | 34,9 | 33,2 |
-| JFK et LaGuardia | 1 029 009 | 25,2 | 20,6 | 24,5 | 26,1 | 27,5 | 23,7 |
-| Queens | 3 699 393 | 2,9 | 3,7 | 2,5 | 2,4 | 3,0 | 3,6 |
-| Brooklyn | 5 645 514 | 2,5 | 3,4 | 2,7 | 1,9 | 2,4 | 2,7 |
-| Bronx | 2 755 972 | 1,2 | 1,4 | 1,6 | 1,0 | 1,0 | 1,2 |
+| Zone du péage | 7 490 887 | 31,6 | 27,1 | 25,4 | 32,1 | 34,9 | 33,1 |
+| Reste de Manhattan | 3 663 656 | 31,6 | 13,5 | 27,9 | 36,3 | 36,1 | 29,6 |
+| JFK et LaGuardia | 1 027 659 | 25,1 | 20,5 | 24,4 | 26,0 | 27,5 | 23,6 |
+| Queens | 3 699 185 | 2,9 | 3,6 | 2,5 | 2,4 | 3,0 | 3,6 |
+| Brooklyn | 5 645 431 | 2,5 | 3,4 | 2,7 | 1,9 | 2,4 | 2,7 |
+| Bronx | 2 755 957 | 1,2 | 1,4 | 1,6 | 1,0 | 1,0 | 1,2 |
 | Staten Island | 320 452 | 0,1 | 0,2 | 0,2 | 0,1 | 0,1 | 0,1 |
 
 
@@ -945,8 +969,8 @@ Résultat :
 
 | Année | Groupes | Prix taxi ($) | Prix application ($) | Écart ($) | Application plus chère (%) |
 |---|---:|---:|---:|---:|---:|
-| 2024 | 19 575 | 22,16 | 28,62 | 6,46 | 99,2 |
-| 2025 | 18 962 | 22,44 | 32,59 | 10,15 | 99,7 |
+| 2024 | 19 555 | 22,16 | 28,63 | 6,46 | 99,2 |
+| 2025 | 18 941 | 22,43 | 32,58 | 10,15 | 99,8 |
 
 
 **Q6. Distance moyenne par arrondissement et par service**
@@ -968,7 +992,7 @@ Résultat :
 
 | Arrondissement | Taxi (km) | Application (km) |
 |---|---:|---:|
-| Queens | 18,12 | 10,29 |
+| Queens | 18,13 | 10,29 |
 | Staten Island | 14,97 | 8,32 |
 | Manhattan | 3,90 | 8,31 |
 | Bronx | 10,21 | 6,91 |

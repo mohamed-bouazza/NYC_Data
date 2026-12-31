@@ -15,7 +15,7 @@ Ce projet réunit les courses des taxis jaunes et celles d'Uber et Lyft (HVFHV),
 | Prix non versé au chauffeur | Uber passe de 24,1 % à 28,1 %. Lyft reste stable |
 | Temps d'attente chez Uber | 7,80 min pour un véhicule accessible, contre 3,95 min |
 | Écart de prix à trajet comparable | L'application coûte 10,15 $ de plus que le taxi en 2025 |
-| Contrôle avec la TLC | Écart de 0,31 % au maximum sur le nombre de courses par jour |
+| Contrôle avec la TLC | Écart de 0,51 % au maximum sur le nombre de courses par jour |
 
 ## Prérequis
 
@@ -85,12 +85,12 @@ Fermer les notebooks avant de relancer `dbt build` : DuckDB n'accepte qu'un seul
 
 | Contrôle | Valeur |
 |---|---|
-| Fin de `dbt build` | `PASS=32 ERROR=0` |
-| Lignes de `fct_courses` | 49 446 642 |
-| Lignes de `quarantaine` | 98 910 |
-| Signature de `fct_courses` | `9849841022150015511` |
+| Fin de `dbt build` | `PASS=34 ERROR=0` |
+| Lignes de `fct_courses` | 49 432 499 |
+| Lignes de `quarantaine` | 113 053 |
+| Signature de `fct_courses` | `14597001106171797340` |
 
-La signature est calculée sur toutes les valeurs de la table. Elle est la même à chaque exécution, sous Windows et sous Linux. Pour la vérifier, depuis `pipeline` :
+La signature est calculée sur toutes les valeurs de la table. Elle est la même à chaque exécution. Pour la vérifier, depuis `pipeline` :
 
 ```
 uv run dbt show --inline "select count(*) as lignes, bit_xor(hash(f)) as signature from {{ ref('fct_courses') }} f"
@@ -112,7 +112,7 @@ Les adresses, tailles et empreintes sont dans [`outputs/manifeste_sources.csv`](
 
 - **Environnement figé :** versions exactes dans `pyproject.toml` et `uv.lock`.
 - **Déterminisme :** toutes les courses sont traitées, sans échantillon ni tirage au hasard. Le modèle d'IA est fixé à une version précise et n'est pas entraîné.
-- **Contrôles :** 23 tests dbt, empreintes des sources, signature de la table finale.
+- **Contrôles :** 25 tests dbt (23 sur les tables, 2 sur la règle des annulations), empreintes des sources, signature de la table finale.
 
 ## Organisation
 

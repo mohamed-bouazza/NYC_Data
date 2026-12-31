@@ -185,7 +185,7 @@ SELECT
     round(100 * avg(taxi) FILTER (tranche_horaire = 'Soirée'), 1)          AS soiree
 FROM courses
 GROUP BY secteur
-ORDER BY part_taxi_pct DESC
+ORDER BY part_taxi_pct DESC, courses DESC
 ```
 
 **Q3. Part du prix de base non versée au chauffeur** (`outputs/reponse_q3_part_plateforme.csv`)

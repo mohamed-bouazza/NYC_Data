@@ -8,7 +8,7 @@ Toutes les mesures portent sur la totalité des quatre fichiers, soit 49 545 552
 
 - Les colonnes utilisées par nos six questions (dates, zones, distances, prix, paie, demande) n'ont aucune valeur vide.
 - HVFHV est presque sans anomalie (0,02 % des courses en 2025). Yellow en a beaucoup plus : 4,04 % en 2024 et 7,69 % en 2025.
-- Il n'y a aucun doublon exact, mais Yellow contient 60 463 paires d'annulation en 2025.
+- Il n'y a aucun doublon exact, mais Yellow contient 68 686 lignes négatives d'annulation en 2025.
 - L'effet le plus fort est sur la distance : 214 distances absurdes et les distances à zéro font passer la moyenne des taxis de 5,37 à 10,59 km en 2025.
 
 ### B1. Différences de schéma
@@ -100,11 +100,11 @@ Les zones 264 et 265 sont traitées en B5.
 
 ### B3. Doublons
 
-Les sources ne donnent aucun identifiant de course. Nous utilisons donc trois niveaux :
+Les sources ne donnent aucun identifiant de course. Nous utilisons donc trois niveaux, et nous comptons les lignes négatives :
 
 - **Doublon exact :** toutes les colonnes sont identiques.
 - **Doublon potentiel :** mêmes heures de départ et d'arrivée, mêmes zones, même distance et même prix de base.
-- **Paire d'annulation :** même course, avec un total positif sur une ligne et le même total en négatif sur l'autre.
+- **Paire d'annulation stricte :** même course, avec un total positif sur une ligne et le même total en négatif sur l'autre.
 
 | Fichier | Total | Exacts | Potentiels | Paires d'annulation |
 |---|---:|---:|---:|---:|
@@ -117,7 +117,11 @@ Pour les doublons, l'effectif est le nombre de lignes en trop. Pour les paires, 
 
 Les 133 et 380 doublons potentiels ne sont pas de vrais doublons, car leurs totaux sont différents. Quand on ajoute le total payé à la définition, il n'en reste aucun. Les paires d'annulation viennent toutes du fournisseur Curb (`VendorID` 2), surtout avec le code de paiement 4 (litige).
 
-**Limites.** Sans identifiant, nous ne pouvons pas prouver que deux lignes très semblables décrivent la même course. Le mot « annulation » est notre interprétation, le dictionnaire de la TLC n'explique pas ces lignes négatives.
+**Lignes négatives.** Il y en a 44 311 en 2024 et 68 686 en 2025. « Annulation » est notre interprétation, car le dictionnaire n'explique pas les lignes négatives. Presque toutes (112 964 sur 112 997) ont pourtant une ligne positive avec le même fournisseur, les mêmes heures, la même zone de départ et la même distance. Pour 14 110 d'entre elles, la zone d'arrivée ou le montant change : une comparaison stricte les manque.
+
+**Un piège évité.** Faut-il retirer aussi une course annulée quand une autre course part à la même seconde, de la même zone, avec le même fournisseur ? En 2025, 2 880 courses annulées ont une telle voisine. Mais en décalant l'heure d'une seconde, nous en trouvons 2 873 et 2 896 : ce lien est du hasard, ce sont d'autres taxis. Nous gardons donc la course annulée, sans son prix.
+
+**Limites.** Sans identifiant, nous ne pouvons pas prouver que deux lignes très semblables décrivent la même course.
 
 ### B4. Courses aberrantes
 
@@ -191,7 +195,7 @@ Chez HVFHV, `trip_time` donne la bonne durée. Chez Yellow, il faudra retirer 60
 |---|---|---|
 | Champs vides des Flex Fare : 11,90 % puis 22,11 % (B2) | Pourboires en espèces, non enregistrés | Doublons exacts : 0 (B3) |
 | Vides de Lyft : 26,51 % en 2024 (B2) | Nombre de passagers peut-être mal saisi | Distances négatives : 0 (B4) |
-| Annulations : 38 391 puis 60 463 paires (B3) | Exactitude des distances normales | Zones absentes de la table : 0 (B5) |
+| Annulations : 44 311 puis 68 686 lignes négatives (B3) | Exactitude des distances normales | Zones absentes de la table : 0 (B5) |
 | Prix négatifs en Yellow : 58 464 puis 208 724 (B4) | Courses manquantes dans les fichiers | Vides dans les dates, zones, distances et prix : 0 (B2) |
 | Durées nulles en 2025 : 22 280, surtout Helix (B4) | Raison exacte des vides des Flex Fare | Types différents entre les années : 0 (B1) |
 | Distances à zéro mais payées en 2025 : 86 204 (B4) | Sens exact des lignes négatives | |
@@ -207,7 +211,7 @@ La première ligne donne le résultat de mars 2025 sans aucun nettoyage. Chaque 
 | Problème exclu | Q1 évolution taxi, zone du péage | Q2 part taxi à JFK | Q3 part non versée, Uber | Q4 attente moyenne | Q5 écart de prix | Q6 distance taxi |
 |---|---:|---:|---:|---:|---:|---:|
 | **Aucun (brut)** | +12,73 % | 30,61 % | 28,11 % | 4,70 min | 10,61 $ | 10,59 km |
-| Annulations (ligne négative) | −0,45 pt | −1,21 pt | 0,00 | 0,00 | **−0,62** | +0,07 |
+| Annulations (ligne négative) | −0,49 pt | −1,37 pt | 0,00 | 0,00 | **−0,69** | +0,08 |
 | Durée ≤ 0 ou > 6 h | **−0,55 pt** | −0,08 pt | 0,00 | 0,00 | 0,00 | +0,03 |
 | Distance 0 ou > 100 miles | +0,02 pt | −0,47 pt | 0,00 | 0,00 | +0,08 | **−5,22** |
 | Zone 264 ou 265 | +0,11 pt | **+4,03 pt** | **+0,28 pt** | −0,05 | 0,00 | −0,09 |
@@ -221,7 +225,7 @@ La première ligne donne le résultat de mars 2025 sans aucun nettoyage. Chaque 
 
 **Effet caché dans Q1.** Ce ne sont pas les erreurs qui faussent le plus Q1, mais le sens des données. Les taxis progressent de 12 % dans la zone, mais surtout grâce aux Flex Fare, des courses réservées par une application (B2). Nous les séparons donc dans la réponse (E5).
 
-**Conclusion.** Chaque problème touche surtout une question. Q3 et Q4 sont peu sensibles, car HVFHV a peu d'anomalies. Supprimer partout toutes les courses anormales ferait perdre 216 014 courses de taxi en mars 2025, alors que beaucoup ont vraiment eu lieu. Nous excluons donc une course seulement là où elle fausse la réponse. Cette règle est appliquée en C4.
+**Conclusion.** Chaque problème touche surtout une question. Q3 et Q4 sont peu sensibles, car HVFHV a peu d'anomalies. Supprimer partout toutes les courses anormales ferait perdre 147 328 courses de taxi en mars 2025, en plus des lignes négatives, alors que beaucoup ont vraiment eu lieu. Nous excluons donc une course seulement là où elle fausse la réponse. Cette règle est appliquée en C4.
 
 ## Annexe. Scripts de la partie B
 
@@ -316,19 +320,50 @@ for nom in fichiers_courses:
     lignes.append((nom, "potentiel", *doublons(nom, cles[nom[:-5]])))
 b3 = pd.DataFrame(lignes, columns=["fichier", "definition", "total", "lignes_en_trop", "pct"])
 b3.to_csv("../outputs/b3_doublons.csv", index=False)
+```
 
-def paires_annulation(nom):
-    return con.sql(f"""
-    WITH g AS (
-      SELECT tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID, DOLocationID,
-             trip_distance, abs(total_amount) AS montant,
-             count(*) FILTER (total_amount > 0) AS positives,
-             count(*) FILTER (total_amount < 0) AS negatives
-      FROM {nom} WHERE total_amount <> 0
-      GROUP BY ALL)
-    SELECT sum(least(positives, negatives))::BIGINT FROM g""").fetchall()[0][0]
+**B3. Annulations, puis test du hasard**
 
-print({nom: paires_annulation(nom) for nom in ("yellow_2024", "yellow_2025")})
+```python
+lignes = []
+for nom in ("yellow_2024", "yellow_2025"):
+    lignes.append([nom, *con.sql(f"""
+    WITH t AS (
+        SELECT total_amount,
+               count(*) FILTER (total_amount > 0) OVER (
+                   PARTITION BY tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID, DOLocationID,
+                                trip_distance, abs(total_amount)) AS strictes,
+               count(*) FILTER (total_amount > 0) OVER (
+                   PARTITION BY VendorID, tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID,
+                                trip_distance) AS meme_trajet
+        FROM {nom})
+    SELECT count(*), count(*) FILTER (strictes > 0), count(*) FILTER (meme_trajet > 0), count(*) FILTER (meme_trajet = 0)
+    FROM t WHERE total_amount < 0""").fetchall()[0]])
+b3_annulations = pd.DataFrame(lignes, columns=["fichier", "lignes_negatives", "paire_stricte", "meme_trajet", "isolees"])
+b3_annulations.to_csv("../outputs/b3_annulations.csv", index=False)
+b3_annulations
+
+lignes = []
+for nom in ("yellow_2024", "yellow_2025"):
+    con.sql(f"""
+    CREATE OR REPLACE TEMP TABLE positives AS
+    SELECT row_number() OVER () AS id, * FROM (
+        SELECT VendorID, tpep_pickup_datetime AS depart, PULocationID AS zone, total_amount,
+               count(*) FILTER (total_amount < 0) OVER (
+                   PARTITION BY VendorID, tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID,
+                                trip_distance, abs(total_amount)) > 0 AS annulee
+        FROM {nom})
+    WHERE total_amount > 0""")
+    for decalage in (-5, -1, 0, 1, 5):
+        n = con.sql(f"""
+        SELECT count(DISTINCT a.id)
+        FROM positives a JOIN positives b
+          ON b.VendorID = a.VendorID AND b.zone = a.zone AND b.depart = a.depart + INTERVAL ({decalage}) SECOND
+        WHERE a.annulee AND NOT b.annulee""").fetchall()[0][0]
+        lignes.append([nom, decalage, n])
+b3_hasard = pd.DataFrame(lignes, columns=["fichier", "decalage_secondes", "courses_annulees_avec_voisine"])
+b3_hasard.to_csv("../outputs/b3_hasard.csv", index=False)
+b3_hasard.pivot(index="fichier", columns="decalage_secondes", values="courses_annulees_avec_voisine")
 ```
 
 **B4. Courses aberrantes**
@@ -435,9 +470,7 @@ for an in (2024, 2025):
            PULocationID AS zone_dep, DOLocationID AS zone_arr, trip_distance AS miles,
            date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) / 60.0 AS minutes,
            total_amount - tip_amount AS prix,
-           total_amount < 0 AND count(*) FILTER (total_amount > 0) OVER (
-               PARTITION BY tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID, DOLocationID,
-                            trip_distance, abs(total_amount)) > 0 AS annulation,
+           total_amount < 0 AS annulation,
            NULL::DOUBLE AS attente, NULL::DOUBLE AS prix_base, NULL::DOUBLE AS paie
     FROM yellow_{an}""")
     morceaux.append(f"""

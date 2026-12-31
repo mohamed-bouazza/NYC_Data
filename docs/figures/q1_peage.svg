@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-31T14:57:20.175312</dc:date>
+    <dc:date>2026-12-31T16:07:33.510718</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,7 +43,7 @@ L 150.970775 10.404
 L 150.970775 27.414 
 L 342.15312 27.414 
 z
-" clip-path="url(#pc107f23a84)" style="fill: #257de0"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: #257de0"/>
    </g>
    <g id="patch_4">
     <path d="M 342.15312 29.415176 
@@ -51,7 +51,7 @@ L 279.811051 29.415176
 L 279.811051 46.425176 
 L 342.15312 46.425176 
 z
-" clip-path="url(#pc107f23a84)" style="fill: #f47230"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: #f47230"/>
    </g>
    <g id="patch_5">
     <path d="M 342.15312 60.433412 
@@ -59,7 +59,7 @@ L 412.807464 60.433412
 L 412.807464 77.443412 
 L 342.15312 77.443412 
 z
-" clip-path="url(#pc107f23a84)" style="fill: #257de0"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: #257de0"/>
    </g>
    <g id="patch_6">
     <path d="M 342.15312 79.444588 
@@ -67,23 +67,23 @@ L 437.744292 79.444588
 L 437.744292 96.454588 
 L 342.15312 96.454588 
 z
-" clip-path="url(#pc107f23a84)" style="fill: #f47230"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: #f47230"/>
    </g>
    <g id="patch_7">
     <path d="M 342.15312 110.462824 
-L 372.631464 110.462824 
-L 372.631464 127.472824 
+L 371.246085 110.462824 
+L 371.246085 127.472824 
 L 342.15312 127.472824 
 z
-" clip-path="url(#pc107f23a84)" style="fill: #257de0"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: #257de0"/>
    </g>
    <g id="patch_8">
     <path d="M 342.15312 129.474 
-L 354.621533 129.474 
-L 354.621533 146.484 
+L 353.236154 129.474 
+L 353.236154 146.484 
 L 342.15312 146.484 
 z
-" clip-path="url(#pc107f23a84)" style="fill: #f47230"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: #f47230"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
@@ -570,7 +570,7 @@ z
    <g id="line2d_4">
     <path d="M 342.15312 153.288 
 L 342.15312 3.6 
-" clip-path="url(#pc107f23a84)" style="fill: none; stroke: #000000; stroke-linecap: square"/>
+" clip-path="url(#p286dd4bcbc)" style="fill: none; stroke: #000000; stroke-linecap: square"/>
    </g>
    <g id="text_4">
     <!-- −13,8 % -->
@@ -896,8 +896,8 @@ z
     </g>
    </g>
    <g id="text_8">
-    <!-- +2,2 % -->
-    <g transform="translate(377.480292 121.594288) scale(0.11 -0.11)">
+    <!-- +2,1 % -->
+    <g transform="translate(376.094913 121.594288) scale(0.11 -0.11)">
      <defs>
       <path id="LiberationSerif-15" d="M 2847 0 
 L 281 0 
@@ -928,14 +928,14 @@ z
      <use xlink:href="#LiberationSerif-e"/>
      <use xlink:href="#LiberationSerif-15" transform="translate(56.390625 0)"/>
      <use xlink:href="#LiberationSerif-f" transform="translate(106.390625 0)"/>
-     <use xlink:href="#LiberationSerif-15" transform="translate(131.390625 0)"/>
+     <use xlink:href="#LiberationSerif-14" transform="translate(131.390625 0)"/>
      <use xlink:href="#LiberationSerif-3" transform="translate(181.390625 0)"/>
      <use xlink:href="#LiberationSerif-8" transform="translate(206.390625 0)"/>
     </g>
    </g>
    <g id="text_9">
-    <!-- +0,9 % -->
-    <g transform="translate(359.470361 140.605465) scale(0.11 -0.11)">
+    <!-- +0,8 % -->
+    <g transform="translate(358.084982 140.605465) scale(0.11 -0.11)">
      <defs>
       <path id="LiberationSerif-13" d="M 2956 2113 
 Q 2956 -63 1581 -63 
@@ -961,7 +961,7 @@ z
      <use xlink:href="#LiberationSerif-e"/>
      <use xlink:href="#LiberationSerif-13" transform="translate(56.390625 0)"/>
      <use xlink:href="#LiberationSerif-f" transform="translate(106.390625 0)"/>
-     <use xlink:href="#LiberationSerif-1c" transform="translate(131.390625 0)"/>
+     <use xlink:href="#LiberationSerif-1b" transform="translate(131.390625 0)"/>
      <use xlink:href="#LiberationSerif-3" transform="translate(181.390625 0)"/>
      <use xlink:href="#LiberationSerif-8" transform="translate(206.390625 0)"/>
     </g>
@@ -1293,7 +1293,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pc107f23a84">
+  <clipPath id="p286dd4bcbc">
    <rect x="92.784844" y="3.6" width="401.76" height="149.688"/>
   </clipPath>
  </defs>

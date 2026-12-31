@@ -37,9 +37,9 @@ flowchart LR
     B --> C[(Brut<br/>data/raw)]
     C --> D[Staging<br/>noms et types communs]
     D --> E[Intermediate<br/>fusion et règles C4]
-    E --> F[(Quarantaine<br/>98 910 lignes)]
+    E --> F[(Quarantaine<br/>113 053 lignes)]
     E --> G[(Étoile<br/>1 table de faits, 3 dimensions)]
-    G --> H[Contrôle qualité<br/>23 tests dbt]
+    G --> H[Contrôle qualité<br/>25 tests dbt]
     H --> I[Notebooks et CSV]
 ```
 
@@ -62,10 +62,10 @@ L'IA n'est pas dans ce flux automatique. Elle propose des correspondances entre 
 |---|---|---|
 | **Coût** | Outils gratuits, un seul ordinateur | Fort |
 | **Complexité** | SQL et une commande principale, `dbt build` | Fort |
-| **Performance** | 0,15 à 1,18 s par requête testée (G1) | Fort |
+| **Performance** | 0,15 à 1,31 s par requête testée (G1) | Fort |
 | **Évolutivité** | Limitée à la mémoire et au disque d'un poste | Limite |
 | **Fraîcheur** | Mensuelle, comme la source | Suffisante |
-| **Maintenabilité** | Règles séparées par étape, 23 tests, code dans Git | Fort |
+| **Maintenabilité** | Règles séparées par étape, 25 tests, code dans Git | Fort |
 
 Nous acceptons une évolutivité limitée pour gagner en simplicité.
 

@@ -124,11 +124,10 @@ L'IA propose cinq faux liens avec la règle stricte.
 
 ### F7. Déclaration d'usage de l'IA générative
 
-| Outil | Tâche | Vérification effectuée |
+| Outil | Usage | Vérification effectuée |
 |---|---|---|
-| Claude (Anthropic, Claude Opus 5.6) | Code proposé : SQL, tests dbt, scripts, notebooks | Pipeline, notebook de réponses et partie IA exécutés par l'étudiant. Résultats comparés sur deux machines |
-| Claude | Descriptions des 45 colonnes, d'après les dictionnaires de la TLC | Relues par l'étudiant |
-| Claude | Mesures de G1, G2, G3 et E6, test depuis un clone neuf | Scripts fournis dans le dépôt |
-| Claude | Rédaction et mise en page du rapport, schémas | Chiffres comparés aux fichiers de `outputs/` |
+| Claude Code (Claude Opus 5.6) | Écriture du code : SQL, tests, scripts, notebooks. Descriptions des 45 colonnes (F2) | 25 tests, exécutions répétées avec la même signature, descriptions relues |
+| Claude Code | Recherche dans les données, mesures et contrôles | Scripts et résultats fournis dans le dépôt |
+| Claude Code | Rédaction et mise en page du rapport, graphiques et schémas | Chiffres comparés aux fichiers de `outputs/` |
 
-L'étudiant a dirigé le projet et pris les décisions. Les annotations et la règle finale viennent d'humains. **Transparence :** Claude a signalé que `fare_amount` ne respectait pas la règle stricte, alors qu'il savait, par un test, que l'IA ratait ce lien. La décision a été prise sans connaître ce résultat. Comme elle avantage l'IA, nous donnons aussi la note large. Enfin, le mapping C2 était connu avant l'annotation.
+L'étudiant a dirigé le projet : il a choisi la période, les questions et la logique des règles, et il a pris les décisions. Les annotations sont humaines.

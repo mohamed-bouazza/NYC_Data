@@ -89,7 +89,7 @@ erDiagram
 | `distance_km` | `trip_distance × 1,609` | `trip_miles × 1,609` |
 | `mode_paiement` | `payment_type` | NULL, la colonne n'existe pas |
 | `est_flex_fare` | `payment_type = 0` | Faux |
-| `est_annulee` | Paire de totaux opposés (B3) | Faux |
+| `est_annulee` | Même trajet, totaux opposés (B3) | Faux |
 | `prix_base` | NULL | `base_passenger_fare` |
 | `paie_chauffeur` | NULL, la colonne n'existe pas | `driver_pay` |
 | `attente_min` | NULL, la colonne n'existe pas | `pickup_datetime` moins `request_datetime` |
@@ -135,7 +135,7 @@ Le « montant facturé » n'a pas la même définition dans les deux sources. Ye
 
 **Attention à `extra`.** Chez le fournisseur `VendorID` 1, `extra` contient déjà les taxes de congestion. Additionner toutes les colonnes les compterait deux fois. Nous partons donc de `total_amount`.
 
-**Cas des Flex Fare.** Leur prix est fixé par l'application avant le départ, sans compteur ([TLC](https://www.nyc.gov/assets/tlc/downloads/pdf/flex_fare_mou.pdf)). Or la décision D2 concerne le tarif du compteur. Nous les excluons donc de Q5, nous les comptons à part dans Q1 et nous les gardons dans Q2 et Q6. Ce choix change peu le résultat : l'écart de prix de mars 2025 est de 10,19 $ avec les Flex Fare et de 10,14 $ sans elles.
+**Cas des Flex Fare.** Leur prix est fixé par l'application avant le départ, sans compteur ([TLC](https://www.nyc.gov/assets/tlc/downloads/pdf/flex_fare_mou.pdf)). Or la décision D2 concerne le tarif du compteur. Nous les excluons donc de Q5, nous les comptons à part dans Q1 et nous les gardons dans Q2 et Q6. Ce choix change peu le résultat : l'écart de prix de mars 2025 est de 10,19 $ avec les Flex Fare et de 10,15 $ sans elles.
 
 ### C4. Règles de traitement
 
@@ -143,29 +143,29 @@ Quand il y a deux nombres, le premier correspond à mars 2024 et le second à ma
 
 | Problème | Règle | Justification | Effet mesuré | Métrique de contrôle |
 |---|---|---|---|---|
-| Annulations (B3) | Écarter la ligne négative. Garder la positive avec `est_annulee`, hors analyse de prix | Le trajet est compté une fois, mais son prix n'est pas fiable | 38 391 et 60 463 lignes écartées | 0 ligne négative ayant une paire |
+| Annulations (B3) | Écarter toute ligne négative, même si la zone d'arrivée change. Garder la positive, avec `est_annulee` si le montant est opposé, hors analyse de prix | Le trajet est compté une fois, mais son prix n'est pas fiable | 44 311 et 68 686 lignes écartées | 0 ligne négative, 2 tests sur des cas réels |
 | Départ hors de mars (B4) | Écarter | Hors de la période étudiée | 23 et 33 lignes écartées | 100 % des départs en mars |
-| Durée ≤ 0 ou > 6 h (B4) | `duree_min` = NULL | La course existe, seule sa durée est fausse | Yellow 3 043 et 23 643. HVFHV 47 et 22 | Durées entre 0 et 360 min |
-| Changement d'heure (B6) | Yellow : retirer 60 min. HVFHV : utiliser `trip_time` | L'horloge a sauté d'une heure | Yellow 1 084 et 1 376 courses corrigées | Durée HVFHV égale à `trip_time` |
-| Distance ≤ 0 ou vitesse > 80 mph (B4) | `distance_km` = NULL. Sans durée valide, la limite est de 100 miles | Une longue distance à vitesse normale peut être vraie | Yellow 84 954 et 100 326. HVFHV 2 985 et 2 206 | Aucune vitesse > 129 km/h |
-| Prix ≤ 0, > 1 000 $ ou annulé (B4) | `prix_valide` = faux | Aucun prix n'est inventé | Yellow 44 762 et 69 296. HVFHV 1 028 et 59 791 | Prix valides entre 0 et 1 000 $ |
+| Durée ≤ 0 ou > 6 h (B4) | `duree_min` = NULL | La course existe, seule sa durée est fausse | Yellow 3 042 et 23 643. HVFHV 47 et 22 | Durées entre 0 et 360 min |
+| Changement d'heure (B6) | Yellow : retirer 60 min. HVFHV : utiliser `trip_time` | L'horloge a sauté d'une heure | Yellow 1 084 et 1 375 courses corrigées | Durée HVFHV égale à `trip_time` |
+| Distance ≤ 0 ou vitesse > 80 mph (B4) | `distance_km` = NULL. Sans durée valide, la limite est de 100 miles | Une longue distance à vitesse normale peut être vraie | Yellow 84 581 et 99 795. HVFHV 2 985 et 2 206 | Aucune vitesse > 129 km/h |
+| Prix ≤ 0, > 1 000 $ ou annulé (B4) | `prix_valide` = faux | Aucun prix n'est inventé | Yellow 44 158 et 68 504. HVFHV 1 028 et 59 791 | Prix valides entre 0 et 1 000 $ |
 | Prix de base négatif des Flex Fare (B4) | Garder, en utilisant le total | Le client a payé un total positif | 140 446 courses gardées en 2025 | Total > 0 |
-| Flex Fare (B2) | Garder avec `est_flex_fare`, exclure de Q5 | Prix fixé hors compteur | 426 190 et 916 663 courses marquées | 0 Flex Fare dans Q5 |
+| Flex Fare (B2) | Garder avec `est_flex_fare`, exclure de Q5 | Prix fixé hors compteur | 426 183 et 916 649 courses marquées | 0 Flex Fare dans Q5 |
 | Zones 264 et 265 (B5) | Garder avec un niveau de confiance (C6) | La course est réelle, mais le lieu est flou | Voir C6 | Taux de zones connues |
 | Attente ≤ 0 ou > 1 h (B7) | `attente_min` = NULL | Une attente négative est impossible. Au-delà d'une heure, il peut s'agir d'une réservation à l'avance | 181 837 et 221 287 valeurs ignorées | Attentes entre 0 et 60 min |
 | Prix de base ou paie ≤ 0 (B7) | Garder la course, l'exclure de Q3 | Le rapport entre paie et prix n'a pas de sens | 5 779 et 68 569 courses exclues de Q3 | Prix de base et paie > 0 dans Q3 |
 | Champs vides (B2) | Laisser NULL | Les vides ont une cause précise, une moyenne serait fausse | Aucune valeur inventée | Taux de NULL inchangé |
 
-**Bilan.** 49 446 642 courses sont gardées sur 49 545 552, soit 99,80 %. Les 98 910 lignes écartées sont enregistrées dans une table de quarantaine, avec leur raison.
+**Bilan.** 49 432 499 lignes sont gardées sur 49 545 552, soit 99,77 %. Les 113 053 lignes écartées sont enregistrées dans une table de quarantaine, avec leur raison.
 
 **Effet sur les mesures de mars 2025**
 
 | Mesure | Brut | Après les règles |
 |---|---:|---:|
-| Courses de taxi | 4 145 257 | 4 084 761 |
-| Part des taxis à 18 h | 20,65 % | 20,41 % |
-| Part des taxis au départ de JFK | 30,61 % | 29,40 % |
-| Durée moyenne des taxis | 15,99 min | 15,64 min |
+| Courses de taxi | 4 145 257 | 4 076 538 |
+| Part des taxis à 18 h | 20,65 % | 20,38 % |
+| Part des taxis au départ de JFK | 30,61 % | 29,25 % |
+| Durée moyenne des taxis | 15,99 min | 15,65 min |
 | Distance moyenne des taxis | 10,59 km | 5,36 km |
 | Écart de prix à trajet comparable (Q5) | 10,61 $ | 10,15 $ |
 

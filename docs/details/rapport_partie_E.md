@@ -4,20 +4,21 @@
 
 ### E1. Exécution et reproductibilité
 
-Le pipeline s'exécute en suivant le README : `uv sync`, `extraire.py`, puis `dbt build`. La commande `dbt build` crée 9 tables et vues, dans l'ordre de leurs dépendances, et lance 23 tests.
+Le pipeline s'exécute en suivant le README : `uv sync`, `extraire.py`, puis `dbt build`. La commande `dbt build` crée 9 tables et vues, dans l'ordre de leurs dépendances, et lance 25 tests.
 
 Pour comparer deux exécutions, nous calculons une signature sur toutes les valeurs de `fct_courses`. Si une seule valeur change, la signature change.
 
 | Exécution | Date | Durée | Étapes réussies | Lignes de `fct_courses` | Signature |
 |---|---|---:|---:|---:|---|
-| 1 | 31/12/2026, 2 h 17 | 78,72 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
-| 2 | 31/12/2026, 13 h 39 | 50,33 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
+| 1, projet d'origine | 31/12/2026 | 68,79 s | 34 sur 34 | 49 432 499 | 14597001106171797340 |
+| 2, clone neuf | 31/12/2026 | 63,70 s | 34 sur 34 | 49 432 499 | 14597001106171797340 |
+| 3, clone neuf | 31/12/2026 | 70,58 s | 34 sur 34 | 49 432 499 | 14597001106171797340 |
 
-Les deux signatures sont identiques : les deux exécutions donnent exactement la même table. La durée varie selon la charge de l'ordinateur, pas le résultat.
+Les signatures sont identiques : les trois exécutions donnent exactement la même table. La durée varie selon la charge de l'ordinateur, pas le résultat.
 
-**Contrôle sur une autre machine.** Le même pipeline, lancé par Claude dans un environnement Linux de 2 cœurs, donne la même signature en 72,90 s. Les huit fichiers de réponses produits par `03_reponses.ipynb` y sont aussi identiques.
+**Machines.** Ces exécutions sont faites sous Linux, avec 2 cœurs. La version précédente du pipeline, lancée aussi sous Windows, donnait la même signature sur les deux systèmes. Les huit fichiers de réponses du clone sont identiques.
 
-La durée ne comprend pas le téléchargement des données. Les fichiers sources sont contrôlés par leur empreinte SHA-256, enregistrée dans `outputs/manifeste_sources.csv`. Les deux exécutions partent donc exactement des mêmes données.
+La durée ne comprend pas le téléchargement des données. Les fichiers sources sont contrôlés par leur empreinte SHA-256, enregistrée dans `outputs/manifeste_sources.csv`. Les exécutions partent donc exactement des mêmes données.
 
 ### E2. Écart entre l'architecture et le prototype
 
@@ -29,7 +30,7 @@ La durée ne comprend pas le téléchargement des données. Les fichiers sources
 | Nettoyage et fusion (intermediate) | Implémenté | `int_courses` |
 | Quarantaine | Implémenté | Lignes écartées, avec leur motif |
 | Modèle en étoile (marts) | Implémenté | 1 table de faits et 3 dimensions |
-| Contrôle qualité | Implémenté | 23 tests dbt |
+| Contrôle qualité | Implémenté | 25 tests dbt |
 | Blocage des résultats si un test échoue | Partiel | dbt signale l'échec, mais la table finale est déjà créée |
 | Mise à disposition | Partiel | Notebook `03_reponses.ipynb` et fichiers CSV, sans tableau de bord |
 | Catalogue et lignage | Partiel | Descriptions écrites dans dbt, site de documentation non publié |
@@ -42,20 +43,21 @@ Aucun composant n'est simulé : les traitements portent sur la totalité des fic
 | Étape | Lignes |
 |---|---:|
 | Fichiers bruts | 49 545 552 |
-| Écartées : ligne négative d'une annulation | 98 854 |
+| Écartées : ligne négative d'une annulation | 112 964 |
+| Écartées : ligne négative isolée | 33 |
 | Écartées : départ hors de mars | 56 |
-| **Table finale `fct_courses`** | **49 446 642** |
+| **Table finale `fct_courses`** | **49 432 499** |
 
-Soit 99,80 % des lignes conservées. Les 98 910 lignes écartées restent dans la table `quarantaine`.
+Soit 99,77 % des lignes conservées. Les 113 053 lignes écartées restent dans la table `quarantaine`.
 
 **Valeurs ignorées dans les courses conservées**
 
 | Règle | Yellow 2024 | Yellow 2025 | HVFHV 2024 | HVFHV 2025 |
 |---|---:|---:|---:|---:|
-| Durée impossible, mise à NULL | 3 043 | 23 643 | 47 | 22 |
-| Distance impossible, mise à NULL | 84 954 | 100 326 | 2 985 | 2 206 |
-| Prix non valide | 44 762 | 69 296 | 1 028 | 59 791 |
-| Durée corrigée (changement d'heure) | 1 084 | 1 376 | Sans objet | Sans objet |
+| Durée impossible, mise à NULL | 3 042 | 23 643 | 47 | 22 |
+| Distance impossible, mise à NULL | 84 581 | 99 795 | 2 985 | 2 206 |
+| Prix non valide | 44 158 | 68 504 | 1 028 | 59 791 |
+| Durée corrigée (changement d'heure) | 1 084 | 1 375 | Sans objet | Sans objet |
 | Attente nulle, négative ou de plus d'une heure, mise à NULL | Sans objet | Sans objet | 181 837 | 221 287 |
 | Prix de base ou paie ≤ 0, exclus de Q3 | Sans objet | Sans objet | 5 779 | 68 569 |
 
@@ -67,7 +69,7 @@ Soit 99,80 % des lignes conservées. Les 98 910 lignes écartées restent dans l
 |---|---:|---:|
 | Durée nulle, négative ou de plus de 6 h | 23 653 | 0 |
 | Vitesse de plus de 80 mph | 1 050 | 0 |
-| Lignes négatives d'une annulation | 60 463 | 0 |
+| Lignes négatives | 68 686 | 0 |
 | Départs hors de mars | 33 | 0 |
 
 **Part des courses avec une valeur utilisable après nettoyage, mars 2025**
@@ -75,8 +77,8 @@ Soit 99,80 % des lignes conservées. Les 98 910 lignes écartées restent dans l
 | Valeur | Taxis | Applications |
 |---|---:|---:|
 | Durée | 99,42 % | 100,00 % |
-| Distance | 97,54 % | 99,99 % |
-| Prix | 98,30 % | 99,71 % |
+| Distance | 97,55 % | 99,99 % |
+| Prix | 98,32 % | 99,71 % |
 | Zones de départ et d'arrivée connues | 99,32 % | 95,58 % |
 | Attente | Sans objet | 98,92 % |
 | Prix de base et paie | Sans objet | 99,67 % |
@@ -109,19 +111,19 @@ Q2, Q4 et Q6 portent sur mars 2025. Les autres questions comparent mars 2024 et 
 |---|---:|---:|---:|---:|---:|
 | Uber | 5 155 630 | 4 444 600 | −13,8 % | −4,5 % | **−9,2 points** |
 | Lyft | 1 880 815 | 1 976 186 | +5,1 % | +6,9 % | −1,8 point |
-| Taxi hors Flex Fare | 2 277 185 | 2 327 098 | +2,2 % | +0,9 % | +1,3 point |
-| **Total, Flex Fare compris** | 9 645 898 | 9 353 489 | −3,0 % | +0,2 % | **−3,2 points** |
+| Taxi hors Flex Fare | 2 273 179 | 2 321 498 | +2,1 % | +0,8 % | +1,3 point |
+| **Total, Flex Fare compris** | 9 641 889 | 9 347 881 | −3,0 % | +0,1 % | **−3,2 points** |
 
-Les Flex Fare passent de 332 268 à 605 605 courses dans la zone. Ce sont des taxis réservés par une application. Sans les séparer, on croirait que les taxis progressent de 12,4 % dans la zone, alors que les courses classiques sont presque stables.
+Les Flex Fare passent de 332 265 à 605 597 courses dans la zone. Ce sont des taxis réservés par une application. Sans les séparer, on croirait que les taxis progressent de 12,3 % dans la zone, alors que les courses classiques sont presque stables.
 
 **Q2. Part des taxis selon le secteur et le moment**
 
 | Secteur de départ | Part totale | Nuit | Pointe du matin | Journée | Pointe du soir | Soirée |
 |---|---:|---:|---:|---:|---:|---:|
-| Reste de Manhattan | 31,7 % | 13,5 % | 27,9 % | 36,3 % | 36,1 % | 29,6 % |
-| Zone du péage | 31,6 % | 27,1 % | 25,4 % | 32,2 % | 34,9 % | 33,2 % |
-| JFK et LaGuardia | 25,2 % | 20,6 % | 24,5 % | 26,1 % | 27,5 % | 23,7 % |
-| Queens, hors aéroports | 2,9 % | 3,7 % | 2,5 % | 2,4 % | 3,0 % | 3,6 % |
+| Zone du péage | 31,6 % | 27,1 % | 25,4 % | 32,1 % | 34,9 % | 33,1 % |
+| Reste de Manhattan | 31,6 % | 13,5 % | 27,9 % | 36,3 % | 36,1 % | 29,6 % |
+| JFK et LaGuardia | 25,1 % | 20,5 % | 24,4 % | 26,0 % | 27,5 % | 23,6 % |
+| Queens, hors aéroports | 2,9 % | 3,6 % | 2,5 % | 2,4 % | 3,0 % | 3,6 % |
 | Brooklyn | 2,5 % | 3,4 % | 2,7 % | 1,9 % | 2,4 % | 2,7 % |
 | Bronx | 1,2 % | 1,4 % | 1,6 % | 1,0 % | 1,0 % | 1,2 % |
 | Staten Island | 0,1 % | 0,2 % | 0,2 % | 0,1 % | 0,1 % | 0,1 % |
@@ -152,8 +154,8 @@ L'attente médiane va de 3,77 minutes à Manhattan à 5,08 à Staten Island. Par
 
 | Question | Données brutes | Données nettoyées |
 |---|---:|---:|
-| Q1 Évolution des taxis dans la zone, Flex Fare compris | +12,7 % | +12,4 % |
-| Q2 Part des taxis à JFK | 30,61 % | 29,4 % |
+| Q1 Évolution des taxis dans la zone, Flex Fare compris | +12,7 % | +12,3 % |
+| Q2 Part des taxis à JFK | 30,61 % | 29,3 % |
 | Q3 Part non versée, Uber 2025 | 28,1 % | 28,1 % |
 | Q4 Attente moyenne | 4,70 min | 4,82 min |
 | Q5 Écart de prix 2025 | 10,61 $ | 10,15 $ |
@@ -177,18 +179,18 @@ Nous comparons la table finale au rapport mensuel de la TLC ([source](https://ww
 
 | Indicateur | Année | TLC | Notre résultat | Écart |
 |---|---|---:|---:|---:|
-| Courses par jour, Yellow | 2024 | 114 353 | 114 329 | −0,02 % |
-| | 2025 | 132 177 | 131 766 | −0,31 % |
+| Courses par jour, Yellow | 2024 | 114 353 | 114 139 | −0,19 % |
+| | 2025 | 132 177 | 131 501 | −0,51 % |
 | Courses par jour, HVFHV | 2024 | 686 479 | 686 477 | 0,00 % |
 | | 2025 | 662 479 | 662 480 | 0,00 % |
-| Recette par jour, Yellow | 2024 | 2 731 140 $ | 2 770 643 $ | +1,45 % |
-| | 2025 | 3 092 309 $ | 3 135 338 $ | +1,39 % |
+| Recette par jour, Yellow | 2024 | 2 731 140 $ | 2 766 322 $ | +1,29 % |
+| | 2025 | 3 092 309 $ | 3 129 100 $ | +1,19 % |
 | Durée moyenne, Yellow | 2024 | 15,6 min | 16,0 min | +0,4 min |
-| | 2025 | 15,3 min | 15,6 min | +0,3 min |
+| | 2025 | 15,3 min | 15,7 min | +0,4 min |
 | Paiement par carte et Flex Fare, Yellow, fichiers bruts | 2024 | 84 % | 84,4 % | +0,4 pt |
 | | 2025 | 87 % | 87,3 % | +0,3 pt |
 
-**Le nettoyage rapproche nos chiffres de ceux de la TLC.** Avec les fichiers bruts, Yellow dépasse le chiffre officiel de 1,06 % en 2024 et de 1,17 % en 2025. Écarter les lignes négatives des annulations ramène l'écart à 0,02 % et 0,31 %. C'est une confirmation indépendante de notre règle.
+**Le nettoyage réduit l'écart et change son sens.** Avec les fichiers bruts, Yellow dépasse le chiffre officiel de 1,06 % en 2024 et de 1,17 % en 2025. Sans les lignes négatives, il est inférieur de 0,19 % et 0,51 %. Une règle moins complète, qui garde les annulations dont la zone d'arrivée est différente, serait plus proche (−0,02 % et −0,31 %), mais elle compterait deux fois la même course. La TLC n'explique pas comment elle compte ces lignes : cette comparaison contrôle l'ordre de grandeur, elle ne prouve pas notre règle.
 
 **Ce que l'on apprend sur le paiement.** La TLC divise les courses payées par carte par toutes les courses. Avec la carte seule, nous trouvons 72,5 % et 65,2 %, loin de 84 % et 87 %. En ajoutant les Flex Fare, nous retrouvons ses chiffres. Elle semble donc les compter comme payées par carte.
 
