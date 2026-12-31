@@ -4,16 +4,18 @@
 
 ### E1. Exécution et reproductibilité
 
-Le pipeline s'exécute en suivant le README : `uv sync`, `extraire.py`, puis `dbt build`. La commande `dbt build` crée 9 tables et vues, dans l'ordre de leurs dépendances, et lance 21 tests.
+Le pipeline s'exécute en suivant le README : `uv sync`, `extraire.py`, puis `dbt build`. La commande `dbt build` crée 9 tables et vues, dans l'ordre de leurs dépendances, et lance 23 tests.
 
 Pour comparer deux exécutions, nous calculons une signature sur toutes les valeurs de `fct_courses`. Si une seule valeur change, la signature change.
 
 | Exécution | Date | Durée | Étapes réussies | Lignes de `fct_courses` | Signature |
 |---|---|---:|---:|---:|---|
-| 1 | 30/12/2026, 23 h 49 | 33,81 s | 30 sur 30 | 49 446 642 | 14566817390022197468 |
-| 2 | 30/12/2026, 23 h 55 | 40,34 s | 30 sur 30 | 49 446 642 | 14566817390022197468 |
+| 1 | 31/12/2026, 2 h 17 | 78,72 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
+| 2 | 31/12/2026, 13 h 39 | 50,33 s | 32 sur 32 | 49 446 642 | 9849841022150015511 |
 
 Les deux signatures sont identiques : les deux exécutions donnent exactement la même table. La durée varie selon la charge de l'ordinateur, pas le résultat.
+
+**Contrôle sur une autre machine.** Le même pipeline, lancé par Claude dans un environnement Linux de 2 cœurs, donne la même signature en 72,90 s. Les huit fichiers de réponses produits par `03_reponses.ipynb` y sont aussi identiques.
 
 La durée ne comprend pas le téléchargement des données. Les fichiers sources sont contrôlés par leur empreinte SHA-256, enregistrée dans `outputs/manifeste_sources.csv`. Les deux exécutions partent donc exactement des mêmes données.
 
@@ -27,9 +29,9 @@ La durée ne comprend pas le téléchargement des données. Les fichiers sources
 | Nettoyage et fusion (intermediate) | Implémenté | `int_courses` |
 | Quarantaine | Implémenté | Lignes écartées, avec leur motif |
 | Modèle en étoile (marts) | Implémenté | 1 table de faits et 3 dimensions |
-| Contrôle qualité | Implémenté | 21 tests dbt |
+| Contrôle qualité | Implémenté | 23 tests dbt |
 | Blocage des résultats si un test échoue | Partiel | dbt signale l'échec, mais la table finale est déjà créée |
-| Mise à disposition | Partiel | Notebook et fichiers CSV, sans tableau de bord |
+| Mise à disposition | Partiel | Notebook `03_reponses.ipynb` et fichiers CSV, sans tableau de bord |
 | Catalogue et lignage | Partiel | Descriptions écrites dans dbt, site de documentation non publié |
 | Exécution mensuelle automatique | Décrit seulement | Deux mois étudiés, lancement manuel suffisant |
 
@@ -54,6 +56,8 @@ Soit 99,80 % des lignes conservées. Les 98 910 lignes écartées restent dans l
 | Distance impossible, mise à NULL | 84 954 | 100 326 | 2 985 | 2 206 |
 | Prix non valide | 44 762 | 69 296 | 1 028 | 59 791 |
 | Durée corrigée (changement d'heure) | 1 084 | 1 376 | Sans objet | Sans objet |
+| Attente nulle, négative ou de plus d'une heure, mise à NULL | Sans objet | Sans objet | 181 837 | 221 287 |
+| Prix de base ou paie ≤ 0, exclus de Q3 | Sans objet | Sans objet | 5 779 | 68 569 |
 
 ### E4. Qualité avant et après
 
@@ -74,6 +78,8 @@ Soit 99,80 % des lignes conservées. Les 98 910 lignes écartées restent dans l
 | Distance | 97,54 % | 99,99 % |
 | Prix | 98,30 % | 99,71 % |
 | Zones de départ et d'arrivée connues | 99,32 % | 95,58 % |
+| Attente | Sans objet | 98,92 % |
+| Prix de base et paie | Sans objet | 99,67 % |
 
 Le nettoyage rend les valeurs fiables, mais il en laisse certaines vides. C'est un choix : nous préférons une valeur absente à une valeur fausse.
 
@@ -88,40 +94,79 @@ Le nettoyage rend les valeurs fiables, mais il en laisse certaines vides. C'est 
 
 | Question | Résultat |
 |---|---|
-| **Q1** Volume et part de chaque service | La part des taxis passe de 14,3 % à 16,6 %. Ils font 4 084 761 courses en mars 2025, contre 20 536 879 pour les applications |
-| **Q2** Part des taxis selon le moment | Minimum à la pointe du matin (12,0 %), maximum à la pointe du soir (19,4 %) |
-| **Q3** Part des taxis par zone | JFK est la zone de départ la plus active : 519 837 courses, dont 29,4 % en taxi |
-| **Q4** Liaisons les plus fréquentes | Upper East Side South vers North : 31 974 courses, 7,3 minutes en moyenne |
+| **Q1** Effet du péage | Uber recule de 13,8 % dans la zone du péage, contre 4,5 % ailleurs. Lyft et les taxis ne montrent pas cette baisse |
+| **Q2** Part des taxis | Environ 32 % dans Manhattan, mais moins de 3 % dans les autres arrondissements, hors aéroports |
+| **Q3** Part non versée au chauffeur | Uber passe de 24,1 % à 28,1 %. Lyft reste stable, de 21,6 % à 21,7 % |
+| **Q4** Temps d'attente | Avec un véhicule accessible, l'attente médiane chez Uber est de 7,80 minutes, contre 3,95 |
 | **Q5** Écart de prix à trajet comparable | L'application coûte 10,15 $ de plus en 2025, contre 6,46 $ en 2024 |
 | **Q6** Distance moyenne | Au départ de Manhattan : 3,90 km en taxi et 8,31 km en application |
 
-Q2, Q3, Q4 et Q6 portent sur mars 2025.
+Q2, Q4 et Q6 portent sur mars 2025. Les autres questions comparent mars 2024 et mars 2025.
 
-**Part des taxis selon le moment de la journée**
+**Q1. Courses qui touchent la zone du péage**
 
-| Moment | Courses | Courses par heure | Part des taxis |
+| Service | Mars 2024 | Mars 2025 | Zone du péage | Ailleurs | Différence |
+|---|---:|---:|---:|---:|---:|
+| Uber | 5 155 630 | 4 444 600 | −13,8 % | −4,5 % | **−9,2 points** |
+| Lyft | 1 880 815 | 1 976 186 | +5,1 % | +6,9 % | −1,8 point |
+| Taxi hors Flex Fare | 2 277 185 | 2 327 098 | +2,2 % | +0,9 % | +1,3 point |
+| **Total, Flex Fare compris** | 9 645 898 | 9 353 489 | −3,0 % | +0,2 % | **−3,2 points** |
+
+Les Flex Fare passent de 332 268 à 605 605 courses dans la zone. Ce sont des taxis réservés par une application. Sans les séparer, on croirait que les taxis progressent de 12,4 % dans la zone, alors que les courses classiques sont presque stables.
+
+**Q2. Part des taxis selon le secteur et le moment**
+
+| Secteur de départ | Part totale | Nuit | Pointe du matin | Journée | Pointe du soir | Soirée |
+|---|---:|---:|---:|---:|---:|---:|
+| Reste de Manhattan | 31,7 % | 13,5 % | 27,9 % | 36,3 % | 36,1 % | 29,6 % |
+| Zone du péage | 31,6 % | 27,1 % | 25,4 % | 32,2 % | 34,9 % | 33,2 % |
+| JFK et LaGuardia | 25,2 % | 20,6 % | 24,5 % | 26,1 % | 27,5 % | 23,7 % |
+| Queens, hors aéroports | 2,9 % | 3,7 % | 2,5 % | 2,4 % | 3,0 % | 3,6 % |
+| Brooklyn | 2,5 % | 3,4 % | 2,7 % | 1,9 % | 2,4 % | 2,7 % |
+| Bronx | 1,2 % | 1,4 % | 1,6 % | 1,0 % | 1,0 % | 1,2 % |
+| Staten Island | 0,1 % | 0,2 % | 0,2 % | 0,1 % | 0,1 % | 0,1 % |
+
+**Q3. Prix de base et paie du chauffeur, en moyenne par course**
+
+| Opérateur | Année | Prix de base | Paie du chauffeur | Part non versée |
+|---|---|---:|---:|---:|
+| Uber | 2024 | 25,80 $ | 19,58 $ | 24,1 % |
+| Uber | 2025 | 28,74 $ | 20,66 $ | **28,1 %** |
+| Lyft | 2024 | 24,86 $ | 19,50 $ | 21,6 % |
+| Lyft | 2025 | 25,16 $ | 19,70 $ | 21,7 % |
+
+Chez Uber, le prix de base monte de 2,94 $, mais la paie de 1,08 $ seulement.
+
+**Q4. Attente en minutes, mars 2025**
+
+| Demande | Courses | Attente médiane | 9 clients sur 10 attendent moins de |
 |---|---:|---:|---:|
-| Nuit (0 h à 5 h 59) | 2 953 193 | 15 877 | 12,8 % |
-| Pointe du matin (6 h à 9 h 59) | 4 080 489 | 32 907 | 12,0 % |
-| Journée (10 h à 15 h 59) | 6 818 826 | 36 660 | 17,3 % |
-| Pointe du soir (16 h à 19 h 59) | 5 552 374 | 44 777 | 19,4 % |
-| Soirée (20 h à 23 h 59) | 5 216 758 | 42 071 | 18,4 % |
+| Uber, véhicule ordinaire | 14 383 045 | 3,95 | 8,55 |
+| **Uber, véhicule accessible** | 39 125 | **7,80** | 14,17 |
+| Lyft, véhicule ordinaire | 5 882 702 | 4,30 | 8,42 |
+| **Lyft, véhicule accessible** | 10 720 | **5,80** | 11,38 |
 
-**Effet du nettoyage sur les réponses, mars 2025**
+L'attente médiane va de 3,77 minutes à Manhattan à 5,08 à Staten Island. Parmi les quartiers de plus de 5 000 courses, Far Rockaway (6,30) et JFK (6,07) sont parmi les plus longs.
+
+**Effet du nettoyage sur les réponses**
 
 | Question | Données brutes | Données nettoyées |
 |---|---:|---:|
-| Q1 Courses de taxi | 4 145 257 | 4 084 761 |
-| Q2 Part des taxis à 18 h | 20,65 % | 20,4 % |
-| Q3 Part des taxis à JFK | 30,61 % | 29,4 % |
-| Q4 Première liaison | JFK vers hors de New York | Upper East Side South vers North |
-| Q5 Écart de prix | 10,61 $ | 10,15 $ |
+| Q1 Évolution des taxis dans la zone, Flex Fare compris | +12,7 % | +12,4 % |
+| Q2 Part des taxis à JFK | 30,61 % | 29,4 % |
+| Q3 Part non versée, Uber 2025 | 28,1 % | 28,1 % |
+| Q4 Attente moyenne | 4,70 min | 4,82 min |
+| Q5 Écart de prix 2025 | 10,61 $ | 10,15 $ |
 | Q6 Distance moyenne en taxi, toute la ville | 10,59 km | 5,36 km |
 
 **Lecture pour les décisions de A1**
 
-- **D1.** La pointe du matin est le moment à étudier en priorité : la demande est forte et la part des taxis est la plus faible.
-- **D2.** LaGuardia et Times Square forment une liaison à étudier, avec plus de 22 000 courses dans chaque sens et 35 à 38 minutes de trajet.
-- **D3.** L'écart de prix avec les applications augmente, surtout parce que leur prix monte de 28,62 $ à 32,59 $. Celui des taxis passe de 22,16 $ à 22,44 $.
+- **D1.** Les courses reculent dans la zone du péage plus qu'ailleurs, et ce recul vient d'Uber. Le péage est une explication possible, pas une preuve.
+- **D2.** Les taxis sont presque absents hors de Manhattan et des aéroports. Là où les trajets sont comparables, ils coûtent 10,15 $ de moins que l'application : rien ne montre que leur tarif soit trop élevé.
+- **D3.** La part non versée augmente chez Uber, pas chez Lyft. Les clients qui demandent un véhicule accessible attendent plus longtemps chez les deux opérateurs.
 
-**Limites.** Ces résultats décrivent deux mois. Ils ne prouvent pas la cause des évolutions observées.
+**Limites**
+
+- Deux mois ne prouvent pas une cause. Le prix d'Uber a aussi augmenté, et mars 2024 compte un vendredi de plus et un lundi de moins que mars 2025.
+- La part non versée n'est pas le bénéfice d'Uber : elle peut aussi couvrir d'autres coûts, absents des données.
+- Les demandes sans course n'apparaissent pas. L'attente réelle des clients qui ont annulé est donc inconnue.

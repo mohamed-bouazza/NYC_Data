@@ -4,6 +4,9 @@ models:
     columns:
       - name: id_zone
         data_tests: [unique, not_null]
+      - name: zone_peage
+        description: "Vrai si la zone est dans le périmètre du péage de Manhattan"
+        data_tests: [not_null]
 
   - name: dim_date
     description: "Une ligne par jour"
@@ -23,6 +26,14 @@ models:
       - name: id_course
         description: "Fichier source et numéro de ligne"
         data_tests: [unique, not_null]
+      - name: prix_base
+        description: "Applications seulement : prix avant péages, taxes, frais et pourboire"
+      - name: paie_chauffeur
+        description: "Applications seulement : paie du chauffeur, sans péages ni pourboire"
+      - name: attente_min
+        description: "Applications seulement : minutes entre la demande et le départ, NULL si nulle, négative ou de plus d'une heure"
+      - name: wav_demande
+        description: "Applications seulement : vrai si le client a demandé un véhicule accessible en fauteuil roulant"
       - name: id_date
         data_tests:
           - relationships:

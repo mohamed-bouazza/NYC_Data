@@ -12,7 +12,11 @@ SELECT
     trip_miles                           AS miles_brut,
     trip_time / 60.0                     AS minutes_brut,
     base_passenger_fare + tolls + bcf + sales_tax + congestion_surcharge + airport_fee
-        {% if an == 2025 %}+ cbd_congestion_fee{% endif %} AS prix_brut
+        {% if an == 2025 %}+ cbd_congestion_fee{% endif %} AS prix_brut,
+    request_datetime                     AS demande,
+    base_passenger_fare                  AS prix_base,
+    driver_pay                           AS paie_chauffeur,
+    wav_request_flag = 'Y'               AS wav_demande
 FROM {{ source('tlc', 'hvfhv_' ~ an) }}
 {% if not loop.last %}UNION ALL{% endif %}
 {% endfor %}

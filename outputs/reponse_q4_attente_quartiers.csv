@@ -1,0 +1,242 @@
+arrondissement,zone,courses,attente_mediane
+Manhattan,Randalls Island,5646,7.57
+Queens,Hammels/Arverne,35130,6.55
+Queens,Far Rockaway,49556,6.3
+Queens,Rockaway Park,12443,6.22
+Staten Island,Charleston/Tottenville,8766,6.17
+Queens,JFK Airport,366532,6.07
+Staten Island,Eltingville/Annadale/Prince's Bay,9741,5.67
+Staten Island,Great Kills,13951,5.62
+Staten Island,Arden Heights,5674,5.6
+Staten Island,Oakwood,7122,5.48
+Staten Island,Grymes Hill/Clifton,18184,5.47
+Manhattan,Roosevelt Island,13133,5.47
+Queens,Rosedale,41419,5.42
+Queens,Douglaston,13052,5.38
+Staten Island,West Brighton,17506,5.35
+Staten Island,Heartland Village/Todt Hill,20136,5.32
+Queens,LaGuardia Airport,402226,5.32
+Bronx,Country Club,6814,5.22
+Staten Island,Rossville/Woodrow,5405,5.2
+Staten Island,Bloomfield/Emerson Hill,32170,5.17
+Staten Island,New Dorp/Midland Beach,13008,5.17
+Brooklyn,Brooklyn Navy Yard,18980,5.13
+Queens,Bay Terrace/Fort Totten,13900,5.12
+Staten Island,Port Richmond,15319,5.0
+Bronx,Woodlawn/Wakefield,71571,5.0
+Staten Island,Stapleton,29913,4.98
+Brooklyn,South Williamsburg,38509,4.9
+Staten Island,Westerleigh,16112,4.83
+Bronx,Van Cortlandt Park,13810,4.82
+Staten Island,Saint George/New Brighton,42958,4.78
+Bronx,Co-Op City,78357,4.77
+Brooklyn,East Flatbush/Remsen Village,100926,4.77
+Staten Island,Arrochar/Fort Wadsworth,11762,4.75
+Queens,Howard Beach,31120,4.73
+Brooklyn,Starrett City,25409,4.73
+Queens,Whitestone,25493,4.72
+Brooklyn,Brownsville,128868,4.7
+Bronx,Eastchester,59540,4.68
+Staten Island,Mariners Harbor,28756,4.68
+Queens,Springfield Gardens South,39872,4.68
+Manhattan,Two Bridges/Seward Park,83809,4.67
+Brooklyn,Borough Park,113823,4.65
+Queens,Glen Oaks,18718,4.65
+Bronx,Bronx Park,7693,4.62
+Bronx,Crotona Park East,48825,4.62
+Bronx,Hunts Point,68965,4.62
+Bronx,University Heights/Morris Heights,90803,4.62
+Bronx,West Concourse,110009,4.62
+Bronx,Williamsbridge/Olinville,104657,4.62
+Brooklyn,Ocean Hill,85901,4.58
+Queens,Bellerose,18515,4.57
+Queens,Saint Albans,88780,4.57
+Staten Island,South Beach/Dongan Hills,17546,4.57
+Manhattan,Stuy Town/Peter Cooper Village,39923,4.55
+Bronx,Soundview/Castle Hill,102228,4.53
+Brooklyn,Canarsie,150407,4.52
+Queens,College Point,29286,4.52
+Bronx,Riverdale/North Riverdale/Fieldston,41554,4.52
+Brooklyn,Crown Heights South,75559,4.5
+Queens,Laurelton,40950,4.5
+Queens,North Corona,48688,4.5
+Manhattan,Central Harlem North,186599,4.48
+Manhattan,East Harlem North,147293,4.48
+Brooklyn,Marine Park/Mill Basin,56036,4.45
+Queens,Maspeth,65828,4.45
+Brooklyn,Bedford,166212,4.43
+Bronx,East Concourse/Concourse Village,107102,4.42
+Brooklyn,Flatlands,99617,4.42
+Brooklyn,Red Hook,38793,4.42
+Brooklyn,Crown Heights North,266289,4.4
+Brooklyn,East Flatbush/Farragut,86854,4.4
+Queens,Springfield Gardens North,44161,4.4
+Brooklyn,Stuyvesant Heights,162895,4.4
+Brooklyn,Downtown Brooklyn/MetroTech,91228,4.38
+Brooklyn,East New York/Pennsylvania Avenue,60504,4.38
+Bronx,Mott Haven/Port Morris,139593,4.38
+Manhattan,Alphabet City,59412,4.37
+Bronx,Fordham South,45115,4.33
+Bronx,Highbridge,70773,4.33
+Brooklyn,Prospect-Lefferts Gardens,151646,4.33
+Brooklyn,Erasmus,64070,4.32
+Bronx,Mount Hope,100994,4.32
+Bronx,Schuylerville/Edgewater Park,68806,4.32
+Manhattan,Seaport,41554,4.32
+Queens,Fresh Meadows,18885,4.3
+Queens,Middle Village,44003,4.3
+Manhattan,Chinatown,49197,4.28
+Bronx,Claremont/Bathgate,72030,4.28
+Bronx,East Tremont,94524,4.28
+Queens,Flushing,104660,4.28
+Brooklyn,Fort Greene,136721,4.28
+Queens,Glendale,47418,4.27
+Queens,Oakland Gardens,16211,4.27
+Queens,Cambria Heights,25742,4.25
+Manhattan,Central Harlem,132751,4.25
+Brooklyn,Coney Island,55998,4.25
+Queens,Hollis,25959,4.25
+Bronx,Morrisania/Melrose,80164,4.25
+Bronx,Soundview/Bruckner,56681,4.25
+Queens,South Jamaica,65785,4.25
+Queens,Flushing Meadows-Corona Park,6618,4.23
+Manhattan,Marble Hill,20050,4.23
+Bronx,West Farms/Bronx River,52271,4.23
+Bronx,Bedford Park,101520,4.22
+Brooklyn,East New York,229083,4.22
+Manhattan,Hamilton Heights,92888,4.22
+Manhattan,Manhattanville,45303,4.22
+Queens,Queens Village,61699,4.22
+Bronx,Melrose South,96744,4.2
+Manhattan,East Harlem South,127055,4.18
+Bronx,Pelham Parkway,67172,4.18
+Brooklyn,Sunset Park West,97847,4.18
+Brooklyn,Bushwick South,221275,4.17
+Brooklyn,Sunset Park East,50229,4.17
+Brooklyn,Boerum Hill,117848,4.15
+Queens,Corona,59665,4.15
+Bronx,Kingsbridge Heights,56751,4.15
+Bronx,Longwood,45181,4.15
+Queens,Rego Park,51523,4.15
+Queens,Ridgewood,126944,4.15
+Bronx,Van Cortlandt Village,80015,4.15
+Bronx,Bronxdale,52153,4.12
+Bronx,Parkchester,55775,4.12
+Queens,Woodhaven,66268,4.12
+Bronx,Allerton/Pelham Gardens,47720,4.1
+Queens,Forest Hills,135586,4.1
+Bronx,Pelham Bay,26480,4.08
+Bronx,Belmont,62889,4.07
+Brooklyn,Bushwick North,163577,4.07
+Brooklyn,Flatbush/Ditmas Park,160759,4.07
+Queens,Hillcrest/Pomonok,48093,4.07
+Brooklyn,Ocean Parkway South,23884,4.07
+Queens,Bayside,41233,4.05
+Queens,Jamaica,159726,4.05
+Brooklyn,Prospect Park,10411,4.05
+Bronx,Van Nest/Morris Park,82975,4.05
+Manhattan,World Trade Center,72516,4.05
+Brooklyn,Clinton Hill,124782,4.03
+Brooklyn,Cypress Hills,66185,4.02
+Brooklyn,DUMBO/Vinegar Hill,74212,4.02
+Queens,Richmond Hill,89610,4.02
+Manhattan,Washington Heights North,114417,4.02
+Brooklyn,East Williamsburg,153644,4.0
+Queens,Kew Gardens Hills,38121,4.0
+Brooklyn,Prospect Heights,75559,4.0
+Bronx,Spuyten Duyvil/Kingsbridge,73906,4.0
+Queens,Briarwood/Jamaica Hills,50903,3.98
+Queens,Elmhurst,141572,3.98
+Queens,Jamaica Estates,32953,3.98
+Queens,Ozone Park,35154,3.98
+Bronx,Westchester Village/Unionport,52606,3.98
+Manhattan,Yorkville East,67749,3.98
+Queens,Auburndale,18066,3.97
+Queens,Elmhurst/Maspeth,47458,3.97
+Brooklyn,Gowanus,42822,3.97
+Queens,Jackson Heights,153770,3.97
+Brooklyn,Williamsburg (South Side),169113,3.97
+Brooklyn,Bensonhurst West,70210,3.95
+Manhattan,Financial District South,49471,3.95
+Brooklyn,Midwood,65826,3.95
+Manhattan,Washington Heights South,158505,3.95
+Brooklyn,Brooklyn Heights,92701,3.93
+Queens,East Flushing,20469,3.93
+Brooklyn,Gravesend,30151,3.93
+Manhattan,Lower East Side,198948,3.93
+Queens,Baisley Park,67075,3.92
+Brooklyn,Homecrest,66213,3.9
+Brooklyn,Manhattan Beach,21823,3.9
+Bronx,Norwood,89179,3.9
+Brooklyn,Columbia Street,11787,3.88
+Brooklyn,Dyker Heights,35945,3.88
+Brooklyn,Kensington,39313,3.88
+Manhattan,Kips Bay,105114,3.88
+Brooklyn,Bensonhurst East,54128,3.87
+Manhattan,Financial District North,118014,3.87
+Manhattan,Bloomingdale,27086,3.85
+Manhattan,Little Italy/NoLiTa,135861,3.85
+Manhattan,Manhattan Valley,56134,3.85
+Brooklyn,Brighton Beach,41511,3.83
+Queens,Sunnyside,123023,3.83
+Manhattan,Inwood,77866,3.82
+Queens,Kew Gardens,46759,3.82
+Queens,Queensbridge/Ravenswood,31469,3.82
+Brooklyn,Sheepshead Bay,65389,3.82
+Manhattan,Times Sq/Theatre District,242272,3.82
+Brooklyn,Williamsburg (North Side),202802,3.82
+Brooklyn,Windsor Terrace,30760,3.82
+Brooklyn,Bath Beach,23568,3.8
+Manhattan,Battery Park City,87231,3.8
+Brooklyn,Greenpoint,195501,3.8
+Queens,Murray Hill-Queens,39356,3.8
+Manhattan,Inwood Hill Park,5948,3.78
+Manhattan,Yorkville West,105087,3.78
+Brooklyn,Carroll Gardens,48451,3.77
+Queens,Queensboro Hill,26175,3.77
+Manhattan,West Chelsea/Hudson Yards,201401,3.77
+Brooklyn,Madison,52835,3.75
+Manhattan,Midtown Center,236712,3.75
+Queens,East Elmhurst,46599,3.73
+Manhattan,East Village,250706,3.73
+Manhattan,UN/Turtle Bay South,110291,3.73
+Manhattan,Lenox Hill East,114640,3.72
+Manhattan,Clinton West,105511,3.7
+Manhattan,Greenwich Village South,126469,3.7
+Manhattan,Morningside Heights,87471,3.7
+Manhattan,Upper West Side North,96103,3.7
+Queens,Old Astoria,70756,3.67
+Manhattan,West Village,180978,3.67
+Manhattan,Garment District,106645,3.65
+Manhattan,Midtown South,199304,3.65
+Brooklyn,Cobble Hill,31183,3.63
+Manhattan,Lincoln Square West,98688,3.63
+Manhattan,Gramercy,149569,3.62
+Manhattan,Murray Hill,179320,3.62
+Manhattan,Lenox Hill West,127816,3.6
+Manhattan,Lincoln Square East,125722,3.6
+Brooklyn,Park Slope,197061,3.6
+Manhattan,Union Sq,211067,3.6
+Manhattan,Upper East Side North,132613,3.6
+Queens,Woodside,87588,3.6
+Brooklyn,Bay Ridge,110747,3.58
+Manhattan,Hudson Sq,71549,3.58
+Queens,Long Island City/Hunters Point,170788,3.58
+Manhattan,Upper West Side South,119347,3.58
+Manhattan,TriBeCa/Civic Center,218587,3.57
+Manhattan,Greenwich Village North,117842,3.55
+Manhattan,Clinton East,193527,3.53
+Manhattan,Meatpacking/West Village West,114155,3.53
+Manhattan,Midtown East,156190,3.53
+Queens,Steinway,99828,3.53
+Manhattan,SoHo,110591,3.52
+Queens,South Ozone Park,135136,3.48
+Manhattan,Sutton Place/Turtle Bay North,113063,3.47
+Queens,Astoria,195668,3.43
+Manhattan,Central Park,25520,3.43
+Manhattan,East Chelsea,209414,3.43
+Manhattan,Midtown North,160209,3.4
+Queens,Long Island City/Queens Plaza,49759,3.37
+Manhattan,Upper East Side South,155942,3.37
+Manhattan,Flatiron,133320,3.33
+Manhattan,Penn Station/Madison Sq West,125800,3.33

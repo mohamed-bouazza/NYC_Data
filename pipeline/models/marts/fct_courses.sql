@@ -19,6 +19,10 @@ SELECT
     round(c.distance_km / (c.duree_min / 60), 2) AS vitesse_kmh,
     c.prix_hors_pourboire,
     c.prix_valide,
+    c.prix_base,
+    c.paie_chauffeur,
+    c.attente_min,
+    c.wav_demande,
     CASE c.code_paiement
         WHEN 0 THEN 'Flex Fare'
         WHEN 1 THEN 'Carte'

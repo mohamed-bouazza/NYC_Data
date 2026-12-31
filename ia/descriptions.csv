@@ -1,0 +1,46 @@
+source;colonne;description
+taxi;VendorID;Company that provided the trip record system
+taxi;tpep_pickup_datetime;Date and time when the meter was started
+taxi;tpep_dropoff_datetime;Date and time when the meter was stopped
+taxi;passenger_count;Number of passengers in the vehicle
+taxi;trip_distance;Trip distance in miles reported by the taximeter
+taxi;RatecodeID;Rate code used for the trip, such as standard, JFK or negotiated
+taxi;store_and_fwd_flag;Whether the record was held in vehicle memory before being sent
+taxi;PULocationID;Taxi zone where the meter was started
+taxi;DOLocationID;Taxi zone where the meter was stopped
+taxi;payment_type;How the passenger paid for the trip
+taxi;fare_amount;Time and distance fare calculated by the meter
+taxi;extra;Miscellaneous extras and surcharges
+taxi;mta_tax;Tax triggered by the metered rate in use
+taxi;tip_amount;Tip paid by credit card, cash tips not included
+taxi;tolls_amount;Total of all tolls paid during the trip
+taxi;improvement_surcharge;Improvement surcharge assessed at the start of the trip
+taxi;total_amount;Total amount charged to the passenger, cash tips not included
+taxi;congestion_surcharge;Amount collected for the New York State congestion surcharge
+taxi;Airport_fee;Fee for pickups at LaGuardia and JFK airports
+taxi;cbd_congestion_fee;Per-trip charge for the MTA Congestion Relief Zone
+appli;hvfhs_license_num;License number of the ride-hailing company
+appli;dispatching_base_num;License number of the base that dispatched the trip
+appli;originating_base_num;License number of the base that received the ride request
+appli;request_datetime;Date and time when the passenger requested the ride
+appli;on_scene_datetime;Date and time when the driver arrived at the pickup location
+appli;pickup_datetime;Date and time when the trip started
+appli;dropoff_datetime;Date and time when the trip ended
+appli;PULocationID;Taxi zone where the trip began
+appli;DOLocationID;Taxi zone where the trip ended
+appli;trip_miles;Total miles for the passenger trip
+appli;trip_time;Total time in seconds for the passenger trip
+appli;base_passenger_fare;Passenger fare before tolls, tips, taxes and fees
+appli;tolls;Total of all tolls paid during the trip
+appli;bcf;Amount collected for the Black Car Fund
+appli;sales_tax;Amount collected for the New York State sales tax
+appli;congestion_surcharge;Amount collected for the New York State congestion surcharge
+appli;airport_fee;Fee for pickups and drop-offs at LaGuardia, Newark and JFK airports
+appli;tips;Tips given by the passenger to the driver
+appli;driver_pay;Driver pay, not including tolls or tips
+appli;shared_request_flag;Whether the passenger agreed to share the ride
+appli;shared_match_flag;Whether the passenger actually shared the vehicle
+appli;access_a_ride_flag;Whether the trip was administered on behalf of the MTA
+appli;wav_request_flag;Whether the passenger requested a wheelchair-accessible vehicle
+appli;wav_match_flag;Whether the trip took place in a wheelchair-accessible vehicle
+appli;cbd_congestion_fee;Per-trip charge for the MTA Congestion Relief Zone

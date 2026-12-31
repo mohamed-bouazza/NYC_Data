@@ -6,7 +6,7 @@ Toutes les mesures portent sur la totalité des quatre fichiers, soit 49 545 552
 
 ### Synthèse
 
-- Les colonnes utilisées par nos six questions (dates, zones, distances, prix) n'ont aucune valeur vide.
+- Les colonnes utilisées par nos six questions (dates, zones, distances, prix, paie, demande) n'ont aucune valeur vide.
 - HVFHV est presque sans anomalie (0,02 % des courses en 2025). Yellow en a beaucoup plus : 4,04 % en 2024 et 7,69 % en 2025.
 - Il n'y a aucun doublon exact, mais Yellow contient 60 463 paires d'annulation en 2025.
 - L'effet le plus fort est sur la distance : 214 distances absurdes et les distances à zéro font passer la moyenne des taxis de 5,37 à 10,59 km en 2025.
@@ -197,27 +197,31 @@ Chez HVFHV, `trip_time` donne la bonne durée. Chez Yellow, il faudra retirer 60
 | Distances à zéro mais payées en 2025 : 86 204 (B4) | Sens exact des lignes négatives | |
 | Zones 264 et 265 : jusqu'à 4,42 % (B5) | | |
 | Changement d'heure : 60 minutes de trop (B6) | | |
+| Attentes nulles ou négatives en HVFHV : 178 487 puis 218 175. Plus d'une heure : 3 350 puis 3 112 | | |
+| Prix de base ou paie nuls ou négatifs en HVFHV : 5 779 puis 68 569 | | |
 
 ### B8. Impact sur les questions analytiques
 
 La première ligne donne le résultat de mars 2025 sans aucun nettoyage. Chaque ligne suivante montre l'écart quand on exclut un seul problème.
 
-| Problème exclu | Q1 courses taxi | Q2 part taxi à 18 h | Q3 part taxi à JFK | Q4 durée taxi | Q5 écart de prix | Q6 distance taxi |
+| Problème exclu | Q1 évolution taxi, zone du péage | Q2 part taxi à JFK | Q3 part non versée, Uber | Q4 attente moyenne | Q5 écart de prix | Q6 distance taxi |
 |---|---:|---:|---:|---:|---:|---:|
-| **Aucun (brut)** | 4 145 257 | 20,65 % | 30,61 % | 15,99 min | 10,61 $ | 10,59 km |
-| Annulations (ligne négative) | −60 463 | −0,24 pt | −1,21 pt | +0,02 | **−0,62** | +0,07 |
-| Durée ≤ 0 ou > 6 h | −23 653 | −0,10 pt | −0,08 pt | **−0,34** | 0,00 | +0,03 |
-| Distance 0 ou > 100 miles | **−103 936** | **−1,21 pt** | −0,47 pt | +0,09 | +0,08 | **−5,22** |
-| Zone 264 ou 265 | −28 415 | +0,55 pt | **+4,03 pt** | −0,07 | 0,00 | −0,09 |
-| Prix payé ≤ 0 | −69 290 | −0,27 pt | −1,37 pt | +0,03 | −0,60 | +0,08 |
-| Départ hors de mars | −33 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
-| **Résultat si tout est exclu** | 3 929 243 | 19,60 % | 32,67 % | 15,67 min | 10,11 $ | 5,29 km |
+| **Aucun (brut)** | +12,73 % | 30,61 % | 28,11 % | 4,70 min | 10,61 $ | 10,59 km |
+| Annulations (ligne négative) | −0,45 pt | −1,21 pt | 0,00 | 0,00 | **−0,62** | +0,07 |
+| Durée ≤ 0 ou > 6 h | **−0,55 pt** | −0,08 pt | 0,00 | 0,00 | 0,00 | +0,03 |
+| Distance 0 ou > 100 miles | +0,02 pt | −0,47 pt | 0,00 | 0,00 | +0,08 | **−5,22** |
+| Zone 264 ou 265 | +0,11 pt | **+4,03 pt** | **+0,28 pt** | −0,05 | 0,00 | −0,09 |
+| Prix payé ≤ 0 | −0,50 pt | −1,37 pt | 0,00 | 0,00 | −0,60 | +0,08 |
+| Attente ≤ 0 ou > 1 h | 0,00 | +0,03 pt | +0,01 pt | **+0,12** | −0,02 | 0,00 |
+| Prix de base ou paie ≤ 0 | 0,00 | +0,10 pt | −0,01 pt | 0,00 | +0,12 | 0,00 |
+| Départ hors de mars | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| **Résultat si tout est exclu** | +11,78 % | 32,79 % | 28,38 % | 4,77 min | 10,11 $ | 5,29 km |
 
-« pt » = point de pourcentage. En gras, l'effet le plus fort pour chaque question.
+« pt » = point de pourcentage. En gras, l'effet le plus fort pour chaque question. Q1 compare mars 2024 et mars 2025. Les autres questions portent sur mars 2025.
 
-**Classement de Q4.** Sans exclure la zone 265, la première liaison entre deux zones serait « JFK vers hors de New York » (79 563 courses), devant « Upper East Side South vers North » (32 212).
+**Effet caché dans Q1.** Ce ne sont pas les erreurs qui faussent le plus Q1, mais le sens des données. Les taxis progressent de 12 % dans la zone, mais surtout grâce aux Flex Fare, des courses réservées par une application (B2). Nous les séparons donc dans la réponse (E5).
 
-**Conclusion.** Chaque problème touche surtout une question. Supprimer partout toutes les courses anormales ferait perdre 216 014 courses de taxi à Q1, alors que beaucoup ont vraiment eu lieu. Nous excluons donc une course seulement là où elle fausse la réponse. Cette règle est appliquée en C4.
+**Conclusion.** Chaque problème touche surtout une question. Q3 et Q4 sont peu sensibles, car HVFHV a peu d'anomalies. Supprimer partout toutes les courses anormales ferait perdre 216 014 courses de taxi en mars 2025, alors que beaucoup ont vraiment eu lieu. Nous excluons donc une course seulement là où elle fausse la réponse. Cette règle est appliquée en C4.
 
 ## Annexe. Scripts de la partie B
 
@@ -418,20 +422,30 @@ b6.to_csv("../outputs/b6_changement_heure.csv", index=False)
 
 ```python
 con.sql("""
-CREATE OR REPLACE TEMP TABLE t25 AS
-SELECT 'Taxi' AS service, tpep_pickup_datetime AS depart, PULocationID AS zone_dep, DOLocationID AS zone_arr,
-       trip_distance AS miles, date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) / 60.0 AS minutes,
-       total_amount - tip_amount AS prix,
-       total_amount < 0 AND count(*) FILTER (total_amount > 0) OVER (
-           PARTITION BY tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID, DOLocationID,
-                        trip_distance, abs(total_amount)) > 0 AS annulation
-FROM yellow_2025
-UNION ALL
-SELECT 'Appli', pickup_datetime, PULocationID, DOLocationID, trip_miles, trip_time / 60.0,
-       base_passenger_fare + tolls + bcf + sales_tax + congestion_surcharge + airport_fee + cbd_congestion_fee,
-       false
-FROM hvfhv_2025
-""")
+CREATE OR REPLACE TEMP TABLE peage AS
+SELECT PULocationID AS id_zone FROM hvfhv_2025
+WHERE PULocationID = DOLocationID GROUP BY PULocationID
+HAVING avg((cbd_congestion_fee > 0)::INT) > 0.5""")
+
+morceaux = []
+for an in (2024, 2025):
+    cbd = "+ cbd_congestion_fee" if an == 2025 else ""
+    morceaux.append(f"""
+    SELECT {an} AS annee, 'Taxi' AS service, NULL AS operateur, tpep_pickup_datetime AS depart,
+           PULocationID AS zone_dep, DOLocationID AS zone_arr, trip_distance AS miles,
+           date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) / 60.0 AS minutes,
+           total_amount - tip_amount AS prix,
+           total_amount < 0 AND count(*) FILTER (total_amount > 0) OVER (
+               PARTITION BY tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID, DOLocationID,
+                            trip_distance, abs(total_amount)) > 0 AS annulation,
+           NULL::DOUBLE AS attente, NULL::DOUBLE AS prix_base, NULL::DOUBLE AS paie
+    FROM yellow_{an}""")
+    morceaux.append(f"""
+    SELECT {an}, 'Appli', hvfhs_license_num, pickup_datetime, PULocationID, DOLocationID, trip_miles, trip_time / 60.0,
+           base_passenger_fare + tolls + bcf + sales_tax + congestion_surcharge + airport_fee {cbd}, false,
+           date_diff('second', request_datetime, pickup_datetime) / 60.0, base_passenger_fare, driver_pay
+    FROM hvfhv_{an}""")
+con.sql("CREATE OR REPLACE TABLE brut AS " + " UNION ALL ".join(morceaux))
 
 problemes = {
     "Annulations (ligne négative)": "annulation",
@@ -439,22 +453,26 @@ problemes = {
     "Distance 0 ou > 100 miles": "miles <= 0 OR miles > 100",
     "Zone 264 ou 265": "zone_dep IN (264, 265) OR zone_arr IN (264, 265)",
     "Prix payé ≤ 0": "prix <= 0",
-    "Départ hors de mars": "depart < '2025-03-01' OR depart >= '2025-04-01'",
+    "Attente ≤ 0 ou > 1 h": "coalesce(attente <= 0 OR attente > 60, false)",
+    "Prix de base ou paie ≤ 0": "coalesce(prix_base <= 0 OR paie <= 0, false)",
+    "Départ hors de mars": "year(depart) <> annee OR month(depart) <> 3",
 }
 mesures = {
-    "Q1 courses taxi": "SELECT count(*) FROM t WHERE service = 'Taxi'",
-    "Q2 part taxi à 18 h (%)": "SELECT 100.0 * avg((service = 'Taxi')::INT) FROM t WHERE hour(depart) = 18",
-    "Q3 part taxi à JFK (%)": "SELECT 100.0 * avg((service = 'Taxi')::INT) FROM t WHERE zone_dep = 132",
-    "Q4 durée taxi (min)": "SELECT avg(minutes) FROM t WHERE service = 'Taxi'",
+    "Q1 évolution taxi, zone du péage (%)": """SELECT 100.0 * count(*) FILTER (annee = 2025) / count(*) FILTER (annee = 2024) - 100
+        FROM t WHERE service = 'Taxi' AND (zone_dep IN (FROM peage) OR zone_arr IN (FROM peage))""",
+    "Q2 part taxi à JFK (%)": "SELECT 100.0 * avg((service = 'Taxi')::INT) FROM t WHERE annee = 2025 AND zone_dep = 132",
+    "Q3 part non versée, Uber (%)": "SELECT 100 * (1 - sum(paie) / sum(prix_base)) FROM t WHERE annee = 2025 AND operateur = 'HV0003'",
+    "Q4 attente moyenne (min)": "SELECT avg(attente) FROM t WHERE annee = 2025",
+    "Q4 attente médiane (min)": "SELECT median(attente) FROM t WHERE annee = 2025",
     "Q5 écart de prix ($)": """SELECT avg(pa - pt) FROM (
         SELECT avg(prix) FILTER (service = 'Taxi') AS pt, avg(prix) FILTER (service = 'Appli') AS pa
-        FROM t GROUP BY zone_dep, zone_arr, hour(depart), round(miles)
+        FROM t WHERE annee = 2025 GROUP BY zone_dep, zone_arr, hour(depart), round(miles)
         HAVING count(*) FILTER (service = 'Taxi') >= 30 AND count(*) FILTER (service = 'Appli') >= 30)""",
-    "Q6 distance taxi (km)": "SELECT 1.609 * avg(miles) FROM t WHERE service = 'Taxi'",
+    "Q6 distance taxi (km)": "SELECT 1.609 * avg(miles) FROM t WHERE annee = 2025 AND service = 'Taxi'",
 }
 
 def mesurer(exclusion="false"):
-    return [con.sql(f"WITH t AS (SELECT * FROM t25 WHERE NOT ({exclusion})) {q}").fetchall()[0][0]
+    return [con.sql(f"WITH t AS (SELECT * FROM brut WHERE NOT ({exclusion})) {q}").fetchall()[0][0]
             for q in mesures.values()]
 
 tout = " OR ".join(f"({c})" for c in problemes.values())

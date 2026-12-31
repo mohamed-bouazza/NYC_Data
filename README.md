@@ -6,7 +6,7 @@ et mars 2025 dans un modèle en étoile : 49,5 millions de courses.
 ## Prérequis
 
 - [uv](https://docs.astral.sh/uv/) installé
-- 10 Go d'espace disque libre, 8 Go de mémoire conseillés
+- 12 Go d'espace disque libre, 8 Go de mémoire conseillés
 
 ## Exécution
 
@@ -22,12 +22,22 @@ uv run dbt build
 - `extraire.py` télécharge les données de la TLC (1,14 Go) et vérifie leur empreinte.
 - `dbt build` nettoie les données, construit les tables et lance les tests.
 
+Ouvrir ensuite `notebooks/03_reponses.ipynb` et lancer toutes les cellules : il répond aux
+six questions et enregistre les résultats dans `outputs/`.
+
+Pour la partie IA, depuis la racine :
+
+```
+uv run python ia/aligner.py
+uv run python ia/evaluer.py
+```
+
 Fermer les notebooks avant de lancer `dbt build` : DuckDB n'accepte qu'un seul
 programme en écriture.
 
 ## Résultat attendu
 
-- `PASS=30 ERROR=0`
+- `PASS=32 ERROR=0`
 - `fct_courses` : 49 446 642 courses
 - `quarantaine` : 98 910 lignes
 
@@ -51,6 +61,7 @@ même après chaque exécution.
 | `pipeline/tests/` | Tests des règles métier |
 | `notebooks/` | Exploration et réponses aux questions |
 | `outputs/` | Résultats et manifeste des sources |
+| `ia/` | Alignement des colonnes par IA et évaluation |
 | `docs/` | Rapport |
 
 ## Source

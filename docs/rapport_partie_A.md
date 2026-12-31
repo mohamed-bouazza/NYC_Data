@@ -8,11 +8,11 @@
 
 | Utilisateur cible | Besoin | Décision à éclairer | Indicateur |
 |---|---|---|---|
-| Responsable des taxis à la TLC (organisme qui régule les taxis et les VTC) | Savoir où et quand les taxis sont peu présents face aux applications | **D1.** Choisir les zones et les heures où encourager les taxis jaunes | Part des taxis dans les courses, par zone et par heure |
-| Planificateur à la MTA (organisme qui gère le métro et les bus) | Connaître les trajets les plus fréquents en taxi et en VTC | **D2.** Choisir les liaisons à étudier en priorité pour renforcer les bus | Nombre de courses, durée et distance moyennes |
-| Analyste tarifaire à la TLC | Comparer les prix des deux services sur des trajets semblables | **D3.** Décider s'il faut proposer une révision du tarif des taxis | Écart de prix moyen hors pourboire, à trajet comparable |
+| Responsable du péage à la MTA (organisme qui gère le métro, les bus et le péage de Manhattan) | Savoir si le péage a changé les déplacements en taxi et en VTC | **D1.** Décider s'il faut ajuster le péage pour les taxis et les applications | Évolution des courses dans la zone du péage, comparée au reste de la ville |
+| Responsable des taxis à la TLC (organisme qui régule les taxis et les VTC) | Savoir où les taxis sont peu présents et s'ils sont compétitifs | **D2.** Choisir où soutenir les taxis, et s'il faut revoir leur tarif | Part des taxis, écart de prix à trajet comparable, distance moyenne |
+| Responsable des applications à la TLC | Suivre la paie des chauffeurs et l'accès au service | **D3.** Décider s'il faut renforcer les règles sur la paie et sur l'accessibilité | Part du prix non versée au chauffeur, temps d'attente |
 
-Ces trois décisions ont besoin des deux sources à la fois, ce qui justifie l'intégration. Le système éclaire ces décisions mais ne les prend pas. Il montre les courses réalisées, pas les clients restés sans voiture, et il ne contient pas le coût des lignes de bus.
+D1 et D2 ont besoin des deux sources à la fois, ce qui justifie l'intégration. D3 porte sur les applications seulement. Le système éclaire ces décisions mais ne les prend pas. Il montre les courses réalisées, pas les clients restés sans voiture.
 
 ### A2. Cartographie des sources
 
@@ -89,122 +89,22 @@ Le nom de la zone ne peut pas servir de clé, car il n'y a que 262 noms pour 265
 
 | N° | Question | Décision | Champs utilisés | Résultat attendu |
 |---|---|---|---|---|
-| **Q1** | Comment évoluent le nombre de courses et la part de chaque service entre mars 2024 et mars 2025 ? | D1 | service, année, date de départ | 4 lignes, les parts font 100 % par année |
-| **Q2** | Quelle est la part des taxis à chaque heure de la journée ? | D1 | service, heure de départ | 24 lignes, une par heure |
-| **Q3** | Quelle est la part des taxis dans les zones de départ les plus actives ? | D1 | service, zone de départ, nom de zone | 20 lignes, triées par volume |
-| **Q4** | Quelles sont les 10 liaisons les plus fréquentes, et leur durée moyenne ? | D2 | zones de départ et d'arrivée, durée | 10 lignes, durée en minutes toujours positive |
-| **Q5** | Quel est l'écart de prix hors pourboire entre taxi et application, à trajet comparable ? | D3 | service, zones, heure, distance, prix | 1 ligne : prix moyens, écart, part des groupes où l'application est plus chère |
-| **Q6** | Quelle est la distance moyenne par arrondissement de départ et par service ? | D2 | service, distance, arrondissement | Une ligne par arrondissement et par service, en km |
+| **Q1** | Les courses ont-elles baissé dans la zone du péage de Manhattan plus que dans le reste de la ville ? | D1 | service, année, zones, Flex Fare | Une ligne par service : évolution dans la zone, ailleurs, et différence |
+| **Q2** | Où et quand les taxis sont-ils les moins présents face aux applications ? | D2 | service, zone de départ, tranche horaire | Une ligne par secteur, parts entre 0 et 100 % |
+| **Q3** | Quelle part du prix de base n'est pas versée au chauffeur, chez Uber et chez Lyft ? | D3 | opérateur, prix de base, paie | 4 lignes : 2 opérateurs × 2 années |
+| **Q4** | Qui attend le plus : quels quartiers, et les clients en fauteuil roulant ? | D3 | demande, départ, zone, véhicule accessible | Attentes médianes, entre 0 et 60 minutes |
+| **Q5** | Quel est l'écart de prix hors pourboire entre taxi et application, à trajet comparable ? | D2 | service, zones, heure, distance, prix | Une ligne par année : prix moyens et écart |
+| **Q6** | Quelle est la distance moyenne par arrondissement de départ et par service ? | D2 | service, distance, arrondissement | Une ligne par arrondissement, en km |
 
-Les six questions utilisent à la fois Yellow et HVFHV. Pour Q5, deux trajets sont comparables s'ils ont les mêmes zones, la même heure et la même distance arrondie au mile, avec au moins 30 courses de chaque service.
+Q1, Q2, Q5 et Q6 croisent Yellow et HVFHV. Q3 et Q4 portent sur HVFHV, car Yellow ne donne ni la paie du chauffeur, ni l'heure de la demande.
 
-**Noms communs utilisés dans les requêtes**
+**Précisions**
 
-| Nom commun | Yellow | HVFHV |
-|---|---|---|
-| `depart` | `tpep_pickup_datetime` | `pickup_datetime` |
-| `zone_dep`, `zone_arr` | `PULocationID`, `DOLocationID` | `PULocationID`, `DOLocationID` |
-| `miles` | `trip_distance` | `trip_miles` |
-| `minutes` | Arrivée moins départ | `trip_time / 60` |
-| `prix` | `total_amount - tip_amount` | Prix de base + péages + taxes + frais |
+- **Q1.** La zone du péage est celle de `dim_zone` : 37 zones du sud de Manhattan (C5). Une course touche la zone si elle y commence ou s'y termine. Comparer avec le reste de la ville retire l'évolution générale entre les deux années.
+- **Q4.** L'attente est le temps entre la demande et le départ.
+- **Q5.** Deux trajets sont comparables s'ils ont les mêmes zones, la même heure et la même distance arrondie au mile, avec au moins 30 courses de chaque service.
 
-**Vue provisoire qui réunit les quatre fichiers**
-
-```python
-morceaux = []
-for an in (2024, 2025):
-    cbd = "+ cbd_congestion_fee" if an == 2025 else ""
-    morceaux.append(f"""
-    SELECT {an} AS annee, 'Taxi' AS service, tpep_pickup_datetime AS depart,
-           PULocationID AS zone_dep, DOLocationID AS zone_arr, trip_distance AS miles,
-           date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) / 60.0 AS minutes,
-           total_amount - tip_amount AS prix
-    FROM yellow_{an}""")
-    morceaux.append(f"""
-    SELECT {an}, 'Appli', pickup_datetime, PULocationID, DOLocationID, trip_miles,
-           trip_time / 60.0,
-           base_passenger_fare + tolls + bcf + sales_tax + congestion_surcharge + airport_fee {cbd}
-    FROM hvfhv_{an}""")
-con.sql("CREATE OR REPLACE VIEW v_courses AS " + " UNION ALL ".join(morceaux))
-```
-
-**Requêtes**
-
-**Q1. Volume et part de chaque service, 2024 et 2025**
-
-```sql
-SELECT annee, service, count(*) AS courses,
-       round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY annee), 1) AS part_pct
-FROM v_courses
-WHERE year(depart) = annee AND month(depart) = 3
-GROUP BY annee, service ORDER BY annee, service
-```
-
-**Q2. Part des taxis par heure**
-
-```sql
-SELECT hour(depart) AS heure, count(*) AS courses,
-       round(100.0 * count(*) FILTER (service = 'Taxi') / count(*), 1) AS part_taxi_pct
-FROM v_courses
-WHERE annee = 2025 AND year(depart) = 2025 AND month(depart) = 3
-GROUP BY heure ORDER BY heure
-```
-
-**Q3. Part des taxis dans les 20 zones de départ les plus actives**
-
-```sql
-SELECT z.Borough AS arrondissement, z.Zone AS zone, count(*) AS courses,
-       round(100.0 * count(*) FILTER (service = 'Taxi') / count(*), 1) AS part_taxi_pct
-FROM v_courses c JOIN zones z ON z.LocationID = c.zone_dep
-WHERE annee = 2025 AND zone_dep NOT IN (264, 265)
-GROUP BY z.LocationID, z.Borough, z.Zone
-ORDER BY courses DESC LIMIT 20
-```
-
-**Q4. Les 10 liaisons les plus fréquentes et leur durée**
-
-```sql
-SELECT d.Zone AS depart_zone, a.Zone AS arrivee_zone, count(*) AS courses,
-       round(avg(minutes) FILTER (minutes > 0 AND minutes <= 360), 1) AS duree_moy_min
-FROM v_courses c
-JOIN zones d ON d.LocationID = c.zone_dep
-JOIN zones a ON a.LocationID = c.zone_arr
-WHERE annee = 2025 AND zone_dep <> zone_arr
-  AND zone_dep NOT IN (264, 265) AND zone_arr NOT IN (264, 265)
-GROUP BY c.zone_dep, c.zone_arr, d.Zone, a.Zone
-ORDER BY courses DESC LIMIT 10
-```
-
-**Q5. Écart de prix à trajet comparable**
-
-```sql
-WITH groupes AS (
-  SELECT zone_dep, zone_arr, hour(depart) AS heure, round(miles) AS miles_arrondi,
-         avg(prix) FILTER (service = 'Taxi')  AS prix_taxi,
-         avg(prix) FILTER (service = 'Appli') AS prix_appli
-  FROM v_courses
-  WHERE annee = 2025 AND prix > 0 AND miles BETWEEN 0.5 AND 100
-  GROUP BY ALL
-  HAVING count(*) FILTER (service = 'Taxi') >= 30
-     AND count(*) FILTER (service = 'Appli') >= 30)
-SELECT count(*) AS groupes_compares,
-       round(avg(prix_taxi), 2) AS prix_taxi, round(avg(prix_appli), 2) AS prix_appli,
-       round(avg(prix_appli - prix_taxi), 2) AS ecart,
-       round(100.0 * avg((prix_appli > prix_taxi)::INT), 1) AS pct_appli_plus_chere
-FROM groupes
-```
-
-**Q6. Distance moyenne par arrondissement de départ et par service**
-
-```sql
-SELECT z.Borough AS arrondissement, service, count(*) AS courses,
-       round(avg(miles) * 1.609, 2) AS km_moyen
-FROM v_courses c JOIN zones z ON z.LocationID = c.zone_dep
-WHERE annee = 2025 AND miles > 0 AND miles <= 100 AND zone_dep NOT IN (264, 265)
-GROUP BY ALL ORDER BY arrondissement, service
-```
-
-Les seuils utilisés (6 heures, 100 miles, 30 courses) sont provisoires. Ils seront justifiés en C4. Les résultats définitifs sont présentés en E5, après nettoyage.
+Les requêtes sont écrites en annexe de cette partie. Elles sont lancées dans `notebooks/03_reponses.ipynb`, sur les tables nettoyées. Les résultats sont présentés en E5.
 
 ### A5. Axes d'intégration
 
@@ -214,4 +114,181 @@ Les seuils utilisés (6 heures, 100 miles, 30 courses) sont provisoires. Ils ser
 | **Temps** | Batch (par lots) | La TLC publie un fichier par mois, avec environ deux mois de retard. Le temps réel n'apporterait rien |
 | **Architecture** | Matérialisée | Les données nettoyées sont enregistrées dans une table finale. Les six questions lisent cette même table, donc elles utilisent les mêmes règles de nettoyage |
 
-La vue `v_courses` de A4 est encore virtuelle : elle relit les fichiers à chaque requête. Elle sert à l'exploration. Dans le pipeline, elle sera remplacée par la table `fct_courses`.
+## Annexe. Requêtes des six questions
+
+**Q1. Effet du péage de Manhattan** (`outputs/reponse_q1_peage.csv`)
+
+```sql
+WITH courses AS (
+    SELECT
+        CASE
+            WHEN f.est_flex_fare     THEN 'Taxi Flex Fare'
+            WHEN s.service = 'Taxi'  THEN 'Taxi hors Flex Fare'
+            ELSE s.operateur
+        END AS service,
+        d.zone_peage OR a.zone_peage AS touche_zone,
+        year(f.depart) AS annee
+    FROM fct_courses f
+    JOIN dim_service s USING (id_service)
+    JOIN dim_zone d ON d.id_zone = f.zone_dep
+    JOIN dim_zone a ON a.id_zone = f.zone_arr
+    WHERE f.confiance_geo = 'Élevé'
+),
+volumes AS (
+    SELECT
+        coalesce(service, 'Total') AS service,
+        touche_zone,
+        count(*) FILTER (annee = 2024) AS n_2024,
+        count(*) FILTER (annee = 2025) AS n_2025
+    FROM courses
+    GROUP BY GROUPING SETS ((service, touche_zone), (touche_zone))
+)
+SELECT
+    z.service,
+    z.n_2024 AS zone_2024,
+    z.n_2025 AS zone_2025,
+    round(100.0 * z.n_2025 / z.n_2024 - 100, 1) AS evolution_zone_pct,
+    round(100.0 * h.n_2025 / h.n_2024 - 100, 1) AS evolution_ailleurs_pct,
+    round(100.0 * z.n_2025 / z.n_2024 - 100.0 * h.n_2025 / h.n_2024, 1) AS difference_points
+FROM volumes z
+JOIN volumes h ON h.service = z.service AND NOT h.touche_zone
+WHERE z.touche_zone
+ORDER BY z.service = 'Total', z.service
+```
+
+**Q2. Part des taxis selon le secteur et le moment** (`outputs/reponse_q2_part_taxi.csv`)
+
+```sql
+WITH courses AS (
+    SELECT
+        CASE
+            WHEN f.zone_dep IN (132, 138)      THEN 'JFK et LaGuardia'
+            WHEN z.zone_peage                  THEN 'Zone du péage'
+            WHEN z.arrondissement = 'Manhattan' THEN 'Reste de Manhattan'
+            ELSE z.arrondissement
+        END AS secteur,
+        f.tranche_horaire,
+        CAST(s.service = 'Taxi' AS INTEGER) AS taxi
+    FROM fct_courses f
+    JOIN dim_service s USING (id_service)
+    JOIN dim_zone z ON z.id_zone = f.zone_dep
+    WHERE year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
+)
+SELECT
+    secteur,
+    count(*) AS courses,
+    round(100 * avg(taxi), 1) AS part_taxi_pct,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Nuit'), 1)            AS nuit,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Pointe du matin'), 1) AS pointe_matin,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Journée'), 1)         AS journee,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Pointe du soir'), 1)  AS pointe_soir,
+    round(100 * avg(taxi) FILTER (tranche_horaire = 'Soirée'), 1)          AS soiree
+FROM courses
+GROUP BY secteur
+ORDER BY part_taxi_pct DESC
+```
+
+**Q3. Part du prix de base non versée au chauffeur** (`outputs/reponse_q3_part_plateforme.csv`)
+
+```sql
+SELECT
+    s.operateur,
+    year(f.depart) AS annee,
+    count(*) AS courses,
+    round(avg(f.prix_base), 2)      AS prix_base_moyen,
+    round(avg(f.paie_chauffeur), 2) AS paie_moyenne,
+    round(100 * (1 - sum(f.paie_chauffeur) / sum(f.prix_base)), 1) AS part_non_versee_pct
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+WHERE s.service = 'Appli' AND f.prix_base > 0 AND f.paie_chauffeur > 0
+GROUP BY ALL
+ORDER BY operateur, annee
+```
+
+**Q4. Temps d'attente** (`outputs/reponse_q4_attente_fauteuil.csv`)
+
+```sql
+SELECT
+    s.operateur,
+    CASE WHEN f.wav_demande THEN 'Véhicule accessible' ELSE 'Véhicule ordinaire' END AS demande,
+    count(f.attente_min) AS courses,
+    round(median(f.attente_min), 2) AS attente_mediane,
+    round(quantile_cont(f.attente_min, 0.9), 2) AS attente_9_sur_10
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+WHERE s.service = 'Appli' AND year(f.depart) = 2025
+GROUP BY ALL
+ORDER BY operateur, demande DESC
+```
+
+**Q4. Temps d'attente** (`outputs/reponse_q4_attente_quartiers.csv`)
+
+```sql
+SELECT
+    z.arrondissement, z.zone,
+    count(f.attente_min) AS courses,
+    round(median(f.attente_min), 2) AS attente_mediane
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+JOIN dim_zone z ON z.id_zone = f.zone_dep
+WHERE s.service = 'Appli' AND year(f.depart) = 2025 AND f.zone_dep NOT IN (264, 265)
+GROUP BY z.id_zone, z.arrondissement, z.zone
+HAVING count(f.attente_min) >= 5000
+ORDER BY attente_mediane DESC, zone
+```
+
+**Q4. Temps d'attente** (`outputs/reponse_q4_attente_arrondissements.csv`)
+
+```sql
+SELECT z.arrondissement, count(f.attente_min) AS courses, round(median(f.attente_min), 2) AS attente_mediane
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+JOIN dim_zone z ON z.id_zone = f.zone_dep
+WHERE s.service = 'Appli' AND year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
+GROUP BY ALL
+ORDER BY attente_mediane
+```
+
+**Q5. Écart de prix à trajet comparable** (`outputs/reponse_q5_prix.csv`)
+
+```sql
+WITH groupes AS (
+    SELECT
+        year(f.depart) AS annee, f.zone_dep, f.zone_arr, f.heure,
+        round(f.distance_km / 1.609) AS miles_arrondis,
+        avg(f.prix_hors_pourboire) FILTER (s.service = 'Taxi')  AS prix_taxi,
+        avg(f.prix_hors_pourboire) FILTER (s.service = 'Appli') AS prix_appli
+    FROM fct_courses f
+    JOIN dim_service s USING (id_service)
+    WHERE f.prix_valide AND NOT f.est_flex_fare AND f.confiance_geo = 'Élevé'
+      AND f.distance_km >= 0.5 * 1.609
+    GROUP BY ALL
+    HAVING count(*) FILTER (s.service = 'Taxi') >= 30
+       AND count(*) FILTER (s.service = 'Appli') >= 30
+)
+SELECT
+    annee,
+    count(*) AS groupes,
+    round(avg(prix_taxi), 2)  AS prix_taxi,
+    round(avg(prix_appli), 2) AS prix_appli,
+    round(avg(prix_appli - prix_taxi), 2) AS ecart,
+    round(100 * avg(CAST(prix_appli > prix_taxi AS INTEGER)), 1) AS pct_appli_plus_chere
+FROM groupes
+GROUP BY annee
+ORDER BY annee
+```
+
+**Q6. Distance moyenne par arrondissement et par service** (`outputs/reponse_q6_distance.csv`)
+
+```sql
+SELECT
+    z.arrondissement,
+    round(avg(f.distance_km) FILTER (s.service = 'Taxi'), 2)  AS km_taxi,
+    round(avg(f.distance_km) FILTER (s.service = 'Appli'), 2) AS km_appli
+FROM fct_courses f
+JOIN dim_service s USING (id_service)
+JOIN dim_zone z ON z.id_zone = f.zone_dep
+WHERE year(f.depart) = 2025 AND f.zone_dep NOT IN (1, 264, 265)
+GROUP BY ALL
+ORDER BY km_appli DESC
+```

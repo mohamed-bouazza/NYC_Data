@@ -1,0 +1,6 @@
+﻿colonne_taxi;colonne_appli;score_noms;choix_noms;score_ia;choix_ia;humain_1;humain_2;verite;toujours_non
+Airport_fee;airport_fee;1.0;1;0.9118;1;1;0;0;0
+payment_type;shared_request_flag;0.2581;0;0.6286;1;0;0;0;0
+passenger_count;shared_match_flag;0.25;0;0.5335;1;0;0;0;0
+VendorID;dispatching_base_num;0.1429;0;0.483;1;0;0;0;0
+store_and_fwd_flag;on_scene_datetime;0.3429;0;0.4376;1;0;0;0;0

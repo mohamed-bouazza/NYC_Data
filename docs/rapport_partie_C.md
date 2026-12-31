@@ -31,6 +31,10 @@ erDiagram
         double vitesse_kmh
         double prix_hors_pourboire
         boolean prix_valide
+        double prix_base
+        double paie_chauffeur
+        double attente_min
+        boolean wav_demande
         varchar mode_paiement
         boolean est_flex_fare
         boolean est_annulee
@@ -54,6 +58,7 @@ erDiagram
         varchar zone
         varchar arrondissement
         varchar type_zone
+        boolean zone_peage
     }
 ```
 
@@ -85,6 +90,10 @@ erDiagram
 | `mode_paiement` | `payment_type` | NULL, la colonne n'existe pas |
 | `est_flex_fare` | `payment_type = 0` | Faux |
 | `est_annulee` | Paire de totaux opposés (B3) | Faux |
+| `prix_base` | NULL | `base_passenger_fare` |
+| `paie_chauffeur` | NULL, la colonne n'existe pas | `driver_pay` |
+| `attente_min` | NULL, la colonne n'existe pas | `pickup_datetime` moins `request_datetime` |
+| `wav_demande` | NULL, la colonne n'existe pas | `wav_request_flag = 'Y'` |
 
 **Le prix, seul champ qui change selon l'année**
 
@@ -126,7 +135,7 @@ Le « montant facturé » n'a pas la même définition dans les deux sources. Ye
 
 **Attention à `extra`.** Chez le fournisseur `VendorID` 1, `extra` contient déjà les taxes de congestion. Additionner toutes les colonnes les compterait deux fois. Nous partons donc de `total_amount`.
 
-**Cas des Flex Fare.** Leur prix est fixé par l'application avant le départ, sans compteur ([TLC](https://www.nyc.gov/assets/tlc/downloads/pdf/flex_fare_mou.pdf)). Or la décision D3 concerne le tarif du compteur. Nous les excluons donc de Q5 et nous les gardons dans les autres questions. Ce choix change peu le résultat : l'écart de prix de mars 2025 est de 10,19 $ avec les Flex Fare et de 10,14 $ sans elles.
+**Cas des Flex Fare.** Leur prix est fixé par l'application avant le départ, sans compteur ([TLC](https://www.nyc.gov/assets/tlc/downloads/pdf/flex_fare_mou.pdf)). Or la décision D2 concerne le tarif du compteur. Nous les excluons donc de Q5, nous les comptons à part dans Q1 et nous les gardons dans Q2 et Q6. Ce choix change peu le résultat : l'écart de prix de mars 2025 est de 10,19 $ avec les Flex Fare et de 10,14 $ sans elles.
 
 ### C4. Règles de traitement
 
@@ -143,6 +152,8 @@ Quand il y a deux nombres, le premier correspond à mars 2024 et le second à ma
 | Prix de base négatif des Flex Fare (B4) | Garder, en utilisant le total | Le client a payé un total positif | 140 446 courses gardées en 2025 | Total > 0 |
 | Flex Fare (B2) | Garder avec `est_flex_fare`, exclure de Q5 | Prix fixé hors compteur | 426 190 et 916 663 courses marquées | 0 Flex Fare dans Q5 |
 | Zones 264 et 265 (B5) | Garder avec un niveau de confiance (C6) | La course est réelle, mais le lieu est flou | Voir C6 | Taux de zones connues |
+| Attente ≤ 0 ou > 1 h (B7) | `attente_min` = NULL | Une attente négative est impossible. Au-delà d'une heure, il peut s'agir d'une réservation à l'avance | 181 837 et 221 287 valeurs ignorées | Attentes entre 0 et 60 min |
+| Prix de base ou paie ≤ 0 (B7) | Garder la course, l'exclure de Q3 | Le rapport entre paie et prix n'a pas de sens | 5 779 et 68 569 courses exclues de Q3 | Prix de base et paie > 0 dans Q3 |
 | Champs vides (B2) | Laisser NULL | Les vides ont une cause précise, une moyenne serait fausse | Aucune valeur inventée | Taux de NULL inchangé |
 
 **Bilan.** 49 446 642 courses sont gardées sur 49 545 552, soit 99,80 %. Les 98 910 lignes écartées sont enregistrées dans une table de quarantaine, avec leur raison.
@@ -158,7 +169,7 @@ Quand il y a deux nombres, le premier correspond à mars 2024 et le second à ma
 | Distance moyenne des taxis | 10,59 km | 5,36 km |
 | Écart de prix à trajet comparable (Q5) | 10,61 $ | 10,15 $ |
 
-**Limites.** Les seuils de 6 heures, 80 mph et 1 000 $ sont nos choix, justifiés en B4. Garder la ligne positive d'une annulation suppose que le trajet a eu lieu, ce que la TLC ne documente pas.
+**Limites.** Les seuils de 6 heures, 80 mph et 1 000 $ sont nos choix, justifiés en B4. Le seuil d'une heure d'attente est aussi notre choix. Garder la ligne positive d'une annulation suppose que le trajet a eu lieu, ce que la TLC ne documente pas.
 
 ### C5. Variables dérivées
 
@@ -174,8 +185,13 @@ Quand il y a deux nombres, le premier correspond à mars 2024 et le second à ma
 | Arrondissement de départ et d'arrivée | Jointure de `zone_dep` et `zone_arr` avec `dim_zone` |
 | `prix_hors_pourboire` | Formules de C2 |
 | `confiance_geo` | Règle de C6 |
+| `attente_min` | (départ − demande) en minutes, applications seulement |
+| `zone_peage` | Vrai si plus de la moitié des courses faites entièrement dans la zone ont payé le péage en 2025 |
+| Part non versée au chauffeur | 1 − somme des paies / somme des prix de base |
 
 Exemple : 5 km en 15 minutes donnent 5 / (15 / 60) = 20 km/h.
+
+**Zone du péage.** La TLC ne donne pas la liste des zones concernées. Nous la déduisons des données : 37 zones sont dans le périmètre, toutes dans Manhattan. Les courses qui restent dans une seule zone évitent l'effet des trajets qui entrent ou sortent du périmètre.
 
 ### C6. Niveau de confiance géographique
 
@@ -189,10 +205,10 @@ Exemple : 5 km en 15 minutes donnent 5 / (15 / 60) = 20 km/h.
 
 | Questions | Courses utilisées | Raison |
 |---|---|---|
-| Q1, Q2 | Toutes | Elles ne dépendent pas du lieu |
-| Q3, Q6 | Départ entre 1 et 263 | Elles regardent seulement le départ |
-| Q4, Q5 | Niveau Élevé | Elles utilisent le départ et l'arrivée |
+| Q3, Q4 par type de véhicule | Toutes | Elles ne dépendent pas du lieu |
+| Q2, Q6, Q4 par quartier | Départ entre 1 et 263 | Elles regardent seulement le départ |
+| Q1, Q5 | Niveau Élevé | Elles utilisent le départ et l'arrivée |
 
-Pour Q3 et Q6, nous gardons les courses qui sortent de New York, car leur départ est connu. Les retirer ferait monter la part des taxis à JFK de 29,40 % à 33,36 %.
+Pour Q2 et Q6, nous gardons les courses qui sortent de New York, car leur départ est connu. Les retirer ferait monter la part des taxis à JFK de 29,40 % à 33,36 %.
 
 **Limite.** « Élevé » veut dire que le quartier est connu, pas l'adresse exacte.

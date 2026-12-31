@@ -11,6 +11,10 @@ WITH taxi AS (
             THEN minutes_brut - 60
             ELSE minutes_brut
         END AS minutes,
+        CAST(NULL AS TIMESTAMP) AS demande,
+        CAST(NULL AS DOUBLE)    AS prix_base,
+        CAST(NULL AS DOUBLE)    AS paie_chauffeur,
+        CAST(NULL AS BOOLEAN)   AS wav_demande,
         total_brut < 0 AND count(*) FILTER (total_brut > 0) OVER meme_course > 0 AS ligne_annulation,
         total_brut > 0 AND count(*) FILTER (total_brut < 0) OVER meme_course > 0 AS est_annulee
     FROM {{ ref('stg_yellow') }}
@@ -26,6 +30,7 @@ appli AS (
         depart, arrivee, zone_dep, zone_arr, miles_brut, prix_brut,
         NULL AS code_paiement,
         minutes_brut AS minutes,
+        demande, prix_base, paie_chauffeur, wav_demande,
         false AS ligne_annulation,
         false AS est_annulee
     FROM {{ ref('stg_hvfhv') }}
@@ -65,6 +70,13 @@ SELECT
     round(miles * 1.609, 4) AS distance_km,
     round(prix_brut, 2) AS prix_hors_pourboire,
     round(prix_brut, 2) > 0 AND round(prix_brut, 2) <= 1000 AND NOT est_annulee AS prix_valide,
+    prix_base,
+    paie_chauffeur,
+    wav_demande,
+    CASE
+        WHEN depart > demande AND depart <= demande + INTERVAL 1 HOUR
+        THEN round(date_diff('second', demande, depart) / 60.0, 2)
+    END AS attente_min,
     code_paiement,
     coalesce(code_paiement = 0, false) AS est_flex_fare,
     est_annulee,
